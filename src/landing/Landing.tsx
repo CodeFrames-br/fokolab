@@ -152,8 +152,8 @@ function Pain() {
 
 const TABS: { k: string; label: string; soon?: boolean; note: [string, string][] }[] = [
   { k: 'geral', label: 'Visão geral', note: [['O seu dia em uma tela.', 'Tarefas, compromissos e projetos que pedem atenção hoje.'], ['Projetos com progresso visível.', 'Cada etapa concluída aparece na barra do projeto.']] },
-  { k: 'comercial', label: 'Comercial', soon: true, note: [['Identifique propostas sem retorno.', 'Saiba quem precisa de um lembrete antes de perder o negócio.'], ['Funil do primeiro contato ao fechado.', 'Com valor estimado e próximo passo.']] },
-  { k: 'financeiro', label: 'Financeiro', soon: true, note: [['Visualize suas receitas futuras.', 'Realizado e previsto lado a lado.'], ['Entenda o que sobra.', 'Faturamento, despesas e resultado do período.']] },
+  { k: 'comercial', label: 'Comercial', note: [['Identifique propostas sem retorno.', 'Saiba quem precisa de um lembrete antes de perder o negócio.'], ['Funil do primeiro contato ao fechado.', 'Com valor estimado e próximo passo.']] },
+  { k: 'financeiro', label: 'Financeiro', note: [['Visualize suas receitas futuras.', 'Realizado e previsto lado a lado.'], ['Entenda o que sobra.', 'Faturamento, despesas e resultado do período.']] },
   { k: 'producao', label: 'Produção', note: [['Do briefing ao dia de gravação.', 'Quatro etapas claras dentro de cada projeto.'], ['Roteiro ou cronograma.', 'No casamento, o roteiro vira o cronograma do dia.']] },
   { k: 'agenda', label: 'Agenda', note: [['Cada captação com a sua cor.', 'Business, reunião, casamento e estúdio.'], ['Gravações entram sozinhas.', 'Marcou no projeto, apareceu na agenda.']] },
   { k: 'equipe', label: 'Equipe', note: [['Acompanhe a capacidade da sua equipe.', 'Tarefas por pessoa e por prazo.'], ['Comunicação sem ruído.', 'Um chat só do estúdio.']] },
@@ -239,7 +239,7 @@ function Money() {
   return (
     <section className="dark" id="financeiro" aria-labelledby="fin-t">
       <div className="wrap">
-        <p className="eyebrow rv">Financeiro <Soon /></p>
+        <p className="eyebrow rv">Financeiro</p>
         <h2 className="h2 rv" id="fin-t">Você sabe quanto faturou.<br />Mas sabe quanto <span className="accent">ganhou?</span></h2>
         <p className="lead rv d1">Uma agenda cheia pode esconder um negócio pouco lucrativo. Entenda para onde seu dinheiro está indo, quanto tem para receber e quais projetos realmente valem a pena.</p>
         <div className="tabs" role="tablist" aria-label="Período">
@@ -251,10 +251,10 @@ function Money() {
           <div><small>Resultado</small><b className="pos">{brl(f.rev - f.exp)}</b></div>
           <div><small>A receber</small><b>{brl(f.rec)}</b></div>
         </div>
-        <div className="focus-frame demo-swap" key={p} style={{ position: 'relative' }}><Frame active="Financeiro"><Finance period={p} /></Frame><span className="soon mk-preview">Prévia · Em breve</span></div>
-        <p className="demo-note">Valores fictícios. O módulo financeiro está em desenvolvimento.</p>
+        <div className="focus-frame demo-swap" key={p} style={{ position: 'relative' }}><Frame active="Financeiro"><Finance period={p} /></Frame></div>
+        <p className="demo-note">Valores fictícios, só para demonstração.</p>
         <ul className="flist">
-          {['Fluxo de caixa', 'Receitas recorrentes', 'Contas a pagar', 'Contas a receber', 'Parcelamentos', 'Inadimplência', 'Projeções financeiras', 'Rentabilidade'].map((x) => <li key={x}>{x}</li>)}
+          {['Fluxo de caixa', 'Receitas recorrentes', 'Contas a pagar', 'Contas a receber', 'Parcelamentos', 'Inadimplência', 'Previsão do mês', 'Cobrança por Pix'].map((x) => <li key={x}>{x}</li>)}
         </ul>
         <p className="close h3 rv" style={{ marginTop: 64 }}>Mais previsibilidade para planejar.<br /><span className="muted">Mais segurança para crescer.</span></p>
       </div>
@@ -360,7 +360,7 @@ const FAQ: [string, string][] = [
   ['Posso adicionar minha equipe?', `Sim. O dono cadastra cada pessoa com e-mail e senha inicial. Cada acesso extra custa ${reais(SEAT.priceCents)}/mês, até ${SEAT.max} pessoas. A equipe não vê orçamentos, valores nem financeiro.`],
   ['Consigo acessar pelo celular?', 'Sim. O fokolab funciona no navegador do celular e do computador. No iPhone e no Mac você pode adicioná-lo à tela de início ou ao Dock e usar como um app.'],
   ['Posso mudar de plano depois?', 'Sim. O dono troca de plano a qualquer momento em Configurações.'],
-  ['Como funciona a gestão financeira?', 'O módulo financeiro está em desenvolvimento. Ele vai reunir faturamento, despesas, resultado, contas a receber e cobranças por Pix.'],
+  ['Como funciona a gestão financeira?', 'O Financeiro reúne o que você recebeu, o que tem a receber, despesas e o resultado do mês. Cada cobrança gera um link com QR Code Pix para o cliente pagar direto na sua conta. Só o dono do estúdio vê essa área.'],
 ]
 function Faq() {
   return (

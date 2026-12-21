@@ -15,7 +15,18 @@ const Projects = lazy(() => import('./pages/Projects'))
 const NewProject = lazy(() => import('./pages/Projects').then((m) => ({ default: m.NewProject })))
 const Shoots = lazy(() => import('./pages/Projects').then((m) => ({ default: m.Shoots })))
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'))
-const Soon = lazy(() => import('./pages/Soon'))
+const Clients = lazy(() => import('./pages/Clients'))
+const Crm = lazy(() => import('./pages/Crm'))
+const Contracts = lazy(() => import('./pages/Contracts'))
+const Proposals = lazy(() => import('./pages/Proposals'))
+const ProposalEditor = lazy(() => import('./pages/Proposals').then((m) => ({ default: m.ProposalEditor })))
+const PublicProposal = lazy(() => import('./pages/Proposals').then((m) => ({ default: m.PublicProposal })))
+const EditQueue = lazy(() => import('./pages/Flow').then((m) => ({ default: m.EditQueue })))
+const Deliverables = lazy(() => import('./pages/Flow').then((m) => ({ default: m.Deliverables })))
+const Files = lazy(() => import('./pages/Flow').then((m) => ({ default: m.Files })))
+const PublicApproval = lazy(() => import('./pages/Flow').then((m) => ({ default: m.PublicApproval })))
+const Finance = lazy(() => import('./pages/Finance'))
+const PublicCharge = lazy(() => import('./pages/Finance').then((m) => ({ default: m.PublicCharge })))
 const Landing = lazy(() => import('./landing/Landing'))
 
 function Splash() {
@@ -48,11 +59,16 @@ function SystemApp() {
           <Route path="projetos/novo" element={<Suspense fallback={<Skeleton />}><NewProject /></Suspense>} />
           <Route path="projetos/:id" element={<Suspense fallback={<Skeleton />}><ProjectDetail /></Suspense>} />
           <Route path="gravacoes" element={<Suspense fallback={<Skeleton />}><Shoots /></Suspense>} />
-          {['crm', 'clientes', 'contratos', 'fila', 'aprovacao', 'entregas', 'arquivos'].map((k) => (
-            <Route key={k} path={k} element={<Suspense fallback={<Skeleton />}><Soon k={k} /></Suspense>} />
-          ))}
-          <Route path="orcamentos" element={owner(<Suspense fallback={<Skeleton />}><Soon k="orcamentos" /></Suspense>)} />
-          <Route path="financeiro" element={owner(<Suspense fallback={<Skeleton />}><Soon k="financeiro" /></Suspense>)} />
+          <Route path="crm" element={<Suspense fallback={<Skeleton />}><Crm /></Suspense>} />
+          <Route path="clientes" element={<Suspense fallback={<Skeleton />}><Clients /></Suspense>} />
+          <Route path="contratos" element={<Suspense fallback={<Skeleton />}><Contracts /></Suspense>} />
+          <Route path="fila" element={<Suspense fallback={<Skeleton />}><EditQueue /></Suspense>} />
+          <Route path="aprovacao" element={<Suspense fallback={<Skeleton />}><Deliverables mode="aprovacao" /></Suspense>} />
+          <Route path="entregas" element={<Suspense fallback={<Skeleton />}><Deliverables mode="entregas" /></Suspense>} />
+          <Route path="arquivos" element={<Suspense fallback={<Skeleton />}><Files /></Suspense>} />
+          <Route path="orcamentos" element={owner(<Suspense fallback={<Skeleton />}><Proposals /></Suspense>)} />
+          <Route path="orcamentos/:id" element={owner(<Suspense fallback={<Skeleton />}><ProposalEditor /></Suspense>)} />
+          <Route path="financeiro" element={owner(<Suspense fallback={<Skeleton />}><Finance /></Suspense>)} />
           <Route path="*" element={<Navigate to="/app/hoje" replace />} />
         </Route>
       </Routes>
@@ -79,6 +95,9 @@ export default function App() {
       <Route path="/login" element={<PublicAuth mode="entrar" />} />
       <Route path="/cadastro" element={<PublicAuth mode="criar" />} />
       <Route path="/app/*" element={<SystemApp />} />
+      <Route path="/p/:token" element={<Suspense fallback={<div className="public" />}><PublicProposal /></Suspense>} />
+      <Route path="/aprovar/:token" element={<Suspense fallback={<div className="public" />}><PublicApproval /></Suspense>} />
+      <Route path="/pagar/:token" element={<Suspense fallback={<div className="public" />}><PublicCharge /></Suspense>} />
       {LEGACY.map((k) => <Route key={k} path={`/${k}/*`} element={<Legacy />} />)}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

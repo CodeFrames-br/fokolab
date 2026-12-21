@@ -58,3 +58,17 @@ export function useSave(table: string, keys: string[][]) {
 export async function notify(orgId: string, body: string, userId?: string | null) {
   await supabase.rpc('notify', { p_org: orgId, p_body: body, p_user: userId ?? null })
 }
+
+/** Lista genérica de uma tabela do estúdio, com ordenação */
+export function useTable<T = Record<string, unknown>>(table: string, order: { col: string; asc?: boolean }[] = [{ col: 'created_at', asc: false }], enabled = true) {
+  const { org } = useSession()
+  return useQuery({
+    queryKey: [table, org?.id],
+    enabled: !!org && enabled,
+    queryFn: async () => {
+      let q = supabase.from(table).select('*').eq('organization_id', org!.id)
+      order.forEach((o) => { q = q.order(o.col, { ascending: o.asc ?? true }) })
+      return must(await q) as T[]
+    },
+  })
+}

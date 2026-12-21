@@ -1,7 +1,8 @@
 User-agent: *
-Allow: /
 Disallow: /app
 Disallow: /login
 Disallow: /cadastro
-
+Disallow: /p/
+Disallow: /aprovar/
+Disallow: /pagar/
 Sitemap: https://fokolab.com.br/sitemap.xml
