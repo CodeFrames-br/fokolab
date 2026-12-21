@@ -2,16 +2,14 @@ import { useState, type FormEvent } from 'react'
 import { supabase, teamAuth } from '../lib/supabase'
 import { PLANS, type Plan } from '../lib/domain'
 import { brl } from '../lib/format'
-import { Seg } from '../components/ui'
 
 const PRICES: Record<Plan, number> = { conteudo: 14900, casamento: 14900, completo: 17900 }
 
 export default function Auth() {
   const [mode, setMode] = useState<'entrar' | 'criar'>('entrar')
-  const [who, setWho] = useState<'dono' | 'equipe'>('dono')
   const [step, setStep] = useState(1)
   const [plan, setPlan] = useState<Plan>('completo')
-  const [f, setF] = useState({ email: '', password: '', username: '', pin: '', name: '', studio: '' })
+  const [f, setF] = useState({ email: '', password: '', name: '', studio: '' })
   const [err, setErr] = useState('')
   const [info, setInfo] = useState('')
   const [busy, setBusy] = useState(false)
@@ -23,14 +21,8 @@ export default function Auth() {
   }
 
   const login = (e: FormEvent) => { e.preventDefault(); run(async () => {
-    if (who === 'dono') {
-      const { error } = await supabase.auth.signInWithPassword({ email: f.email.trim(), password: f.password })
-      if (error) throw new Error('E-mail ou senha incorretos.')
-    } else {
-      const s = await teamAuth<{ access_token: string; refresh_token: string }>('login', { username: f.username, pin: f.pin })
-      const { error } = await supabase.auth.setSession(s)
-      if (error) throw new Error('Não foi possível entrar. Tente de novo.')
-    }
+    const { error } = await supabase.auth.signInWithPassword({ email: f.email.trim(), password: f.password })
+    if (error) throw new Error('E-mail ou senha incorretos.')
   }) }
 
   const signup = (e: FormEvent) => { e.preventDefault()
@@ -58,18 +50,12 @@ export default function Auth() {
 
         {mode === 'entrar' ? (
           <form className="stack" onSubmit={login}>
-            <Seg label="Tipo de acesso" value={who} onChange={(v) => { setWho(v); setErr('') }} options={[{ id: 'dono', label: 'Dono do estúdio' }, { id: 'equipe', label: 'Equipe' }]} />
-            {who === 'dono' ? (<>
-              <input className="input" type="email" autoComplete="email" placeholder="E-mail" value={f.email} onChange={set('email')} required />
-              <input className="input" type="password" autoComplete="current-password" placeholder="Senha" value={f.password} onChange={set('password')} required />
-            </>) : (<>
-              <input className="input" autoCapitalize="none" autoComplete="username" placeholder="Usuário" value={f.username} onChange={set('username')} required />
-              <input className="input" type="password" inputMode="numeric" maxLength={4} autoComplete="current-password" placeholder="PIN de 4 números" value={f.pin} onChange={set('pin')} required />
-            </>)}
+            <input className="input" type="email" autoComplete="email" placeholder="E-mail" value={f.email} onChange={set('email')} required />
+            <input className="input" type="password" autoComplete="current-password" placeholder="Senha" value={f.password} onChange={set('password')} required />
             <div className="error" role="alert">{err}</div>
             {info && <div className="small accent">{info}</div>}
             <button className="btn primary lg block" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</button>
-            {who === 'dono' && <button type="button" className="btn plain" onClick={forgot}>Esqueci a senha</button>}
+            <button type="button" className="btn plain" onClick={forgot}>Esqueci a senha</button>
             <p className="small muted" style={{ textAlign: 'center', marginTop: 12 }}>Ainda não tem conta? <button type="button" className="btn plain" onClick={() => { setMode('criar'); setStep(1); setErr('') }}>Criar estúdio</button></p>
           </form>
         ) : (

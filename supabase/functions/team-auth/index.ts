@@ -1,7 +1,7 @@
 // Edge Function team-auth (fokolab)
 // signup: dono cria a conta (e-mail + senha) e o estúdio, já confirmado
-// login: equipe entra com usuário + PIN de 4 dígitos (o PIN nunca é a senha real)
-// change_pin (próprio) · create_member / reset_pin / set_status (dono)
+// todos entram com e-mail e senha; o papel (dono/equipe) vem do vínculo com o estúdio
+// create_member / reset_password / set_status / remove_member (dono) · login/change_pin: legado por PIN
 import { createClient } from 'npm:@supabase/supabase-js@2.47.10'
 
 const URL_ = Deno.env.get('SUPABASE_URL')!
@@ -22,7 +22,6 @@ const PIN_RE = /^\d{4}$/
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PLANS = ['conteudo', 'casamento', 'completo']
 const norm = (u: unknown) => String(u ?? '').trim().toLowerCase()
-const emailOf = (u: string) => `${u}@equipe.fokolab.com.br`
 
 async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   const { data, error } = await admin.rpc(fn, args)
@@ -107,39 +106,35 @@ Deno.serve(async (req) => {
     if (!org) return json({ error: 'Só o dono do estúdio pode fazer isso.' }, 403)
 
     if (action === 'create_member') {
-      const u = norm(body.username)
-      const pin = String(body.pin ?? '')
-      const name = String(body.full_name ?? '').trim() || u
-      if (!USER_RE.test(u)) return json({ error: 'No usuário, use de 3 a 30 letras minúsculas, números, ponto ou hífen.' }, 400)
-      if (!PIN_RE.test(pin)) return json({ error: 'O PIN precisa ter 4 números.' }, 400)
+      const email = norm(body.email)
+      const password = String(body.password ?? '')
+      const name = String(body.full_name ?? '').trim()
+      if (!EMAIL_RE.test(email)) return json({ error: 'Confira o e-mail da pessoa.' }, 400)
+      if (password.length < 8) return json({ error: 'A senha inicial precisa ter pelo menos 8 caracteres.' }, 400)
+      if (name.length < 2) return json({ error: 'Digite o nome da pessoa.' }, 400)
       const { data: o } = await admin.from('organizations').select('max_staff').eq('id', org).single()
       const { count } = await admin.from('organization_members').select('id', { count: 'exact', head: true })
         .eq('organization_id', org).eq('role', 'employee')
       if ((count ?? 0) >= (o?.max_staff ?? 2)) return json({ error: 'Limite de acessos da equipe atingido.' }, 400)
-      const { data: taken } = await admin.from('profiles').select('id').eq('username', u).maybeSingle()
-      if (taken) return json({ error: 'Esse usuário já existe. Escolha outro.' }, 400)
-      const { data, error } = await admin.auth.admin.createUser({
-        email: emailOf(u), email_confirm: true, password: crypto.randomUUID() + crypto.randomUUID(),
-        user_metadata: { full_name: name, username: u },
-      })
-      if (error || !data.user) throw new Error(error?.message ?? 'Não foi possível criar o acesso.')
-      const pwd = await rpc<string>('pin_derive', { p_user: data.user.id, p_pin: pin })
-      const up = await admin.auth.admin.updateUserById(data.user.id, { password: pwd })
+      const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name: name } })
+      if (error || !data.user) {
+        const msg = /already|registered|exists/i.test(error?.message ?? '') ? 'Esse e-mail já tem conta no fokolab.' : 'Não foi possível criar o acesso.'
+        return json({ error: msg }, 400)
+      }
       const ins = await admin.from('organization_members').insert({ organization_id: org, user_id: data.user.id, role: 'employee' })
-      if (up.error || ins.error) { await admin.auth.admin.deleteUser(data.user.id); throw new Error((up.error ?? ins.error)!.message) }
+      if (ins.error) { await admin.auth.admin.deleteUser(data.user.id); throw new Error(ins.error.message) }
       return json({ ok: true, user_id: data.user.id })
     }
 
-    if (action === 'reset_pin' || action === 'set_status' || action === 'remove_member') {
+    if (action === 'reset_password' || action === 'set_status' || action === 'remove_member') {
       const target = String(body.user_id ?? '')
       if (target === me.id) return json({ error: 'Isso não vale para o seu próprio acesso.' }, 400)
       const { data: m } = await admin.from('organization_members').select('user_id').eq('organization_id', org).eq('user_id', target).maybeSingle()
       if (!m) return json({ error: 'Pessoa não encontrada na equipe.' }, 404)
-      if (action === 'reset_pin') {
-        const pin = String(body.pin ?? '')
-        if (!PIN_RE.test(pin)) return json({ error: 'O PIN precisa ter 4 números.' }, 400)
-        const pwd = await rpc<string>('pin_derive', { p_user: target, p_pin: pin })
-        const up = await admin.auth.admin.updateUserById(target, { password: pwd })
+      if (action === 'reset_password') {
+        const password = String(body.password ?? '')
+        if (password.length < 8) return json({ error: 'A nova senha precisa ter pelo menos 8 caracteres.' }, 400)
+        const up = await admin.auth.admin.updateUserById(target, { password })
         if (up.error) throw new Error(up.error.message)
       } else if (action === 'set_status') {
         const status = body.status === 'disabled' ? 'disabled' : 'active'
