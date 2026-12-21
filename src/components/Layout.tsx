@@ -15,29 +15,29 @@ import { Sheet } from './ui'
 type Item = { to: string; label: string; icon: LucideIcon; owner?: boolean }
 export const MENU: { group: string; items: Item[] }[] = [
   { group: 'Início', items: [
-    { to: '/hoje', label: 'Meu dia', icon: Sun },
-    { to: '/agenda', label: 'Agenda', icon: CalendarDays },
-    { to: '/notificacoes', label: 'Notificações', icon: Bell },
+    { to: '/app/hoje', label: 'Meu dia', icon: Sun },
+    { to: '/app/agenda', label: 'Agenda', icon: CalendarDays },
+    { to: '/app/notificacoes', label: 'Notificações', icon: Bell },
   ] },
   { group: 'Comercial', items: [
-    { to: '/crm', label: 'CRM', icon: Target },
-    { to: '/orcamentos', label: 'Orçamentos', icon: FileText, owner: true },
-    { to: '/clientes', label: 'Clientes', icon: Users },
-    { to: '/contratos', label: 'Contratos', icon: FileSignature },
+    { to: '/app/crm', label: 'CRM', icon: Target },
+    { to: '/app/orcamentos', label: 'Orçamentos', icon: FileText, owner: true },
+    { to: '/app/clientes', label: 'Clientes', icon: Users },
+    { to: '/app/contratos', label: 'Contratos', icon: FileSignature },
   ] },
   { group: 'Produção', items: [
-    { to: '/projetos', label: 'Projetos', icon: FolderKanban },
-    { to: '/gravacoes', label: 'Gravações', icon: Clapperboard },
+    { to: '/app/projetos', label: 'Projetos', icon: FolderKanban },
+    { to: '/app/gravacoes', label: 'Gravações', icon: Clapperboard },
   ] },
   { group: 'Flow', items: [
-    { to: '/fila', label: 'Fila de edição', icon: Scissors },
-    { to: '/aprovacao', label: 'Aprovação', icon: CircleCheck },
-    { to: '/entregas', label: 'Entregas', icon: Send },
-    { to: '/arquivos', label: 'Arquivos', icon: Archive },
-    { to: '/tarefas', label: 'Tarefas', icon: ListChecks },
+    { to: '/app/fila', label: 'Fila de edição', icon: Scissors },
+    { to: '/app/aprovacao', label: 'Aprovação', icon: CircleCheck },
+    { to: '/app/entregas', label: 'Entregas', icon: Send },
+    { to: '/app/arquivos', label: 'Arquivos', icon: Archive },
+    { to: '/app/tarefas', label: 'Tarefas', icon: ListChecks },
   ] },
-  { group: 'Financeiro', items: [{ to: '/financeiro', label: 'Financeiro', icon: Wallet, owner: true }] },
-  { group: 'Mensagens', items: [{ to: '/mensagens', label: 'Fala com a equipe', icon: MessageCircle }] },
+  { group: 'Financeiro', items: [{ to: '/app/financeiro', label: 'Financeiro', icon: Wallet, owner: true }] },
+  { group: 'Mensagens', items: [{ to: '/app/mensagens', label: 'Fala com a equipe', icon: MessageCircle }] },
 ]
 
 function useBadges() {
@@ -80,7 +80,7 @@ export default function Layout() {
   const loc = useLocation()
   useEffect(() => { setMore(false); window.scrollTo(0, 0) }, [loc.pathname])
   const plan = PLANS.find((p) => p.id === org?.plan)
-  const count = (to: string) => (to === '/mensagens' ? badges.msgs : to === '/notificacoes' ? badges.notifs : 0)
+  const count = (to: string) => (to === '/app/mensagens' ? badges.msgs : to === '/app/notificacoes' ? badges.notifs : 0)
   const groups = MENU.map((g) => ({ ...g, items: g.items.filter((i) => !i.owner || isOwner) })).filter((g) => g.items.length)
   const isAt = (p: string) => loc.pathname === p || loc.pathname.startsWith(p + '/')
 
@@ -101,7 +101,7 @@ export default function Layout() {
           {groups.map((g) => (
             <div className="nav-group" key={g.group}><h4>{g.group}</h4>{g.items.map(link)}</div>
           ))}
-          <div className="nav-group"><h4>Estúdio</h4>{link({ to: '/ajustes', label: 'Configurações', icon: Settings })}</div>
+          <div className="nav-group"><h4>Estúdio</h4>{link({ to: '/app/ajustes', label: 'Configurações', icon: Settings })}</div>
         </nav>
         <div className="me">
           <span className="avatar">{initial(profile?.full_name)}</span>
@@ -116,7 +116,7 @@ export default function Layout() {
       </div>
 
       <nav className="tabbar" aria-label="Atalhos">
-        {[{ to: '/hoje', label: 'Hoje', icon: Sun }, { to: '/agenda', label: 'Agenda', icon: CalendarDays }, { to: '/projetos', label: 'Projetos', icon: FolderKanban }, { to: '/mensagens', label: 'Mensagens', icon: MessageCircle }].map((t) => (
+        {[{ to: '/app/hoje', label: 'Hoje', icon: Sun }, { to: '/app/agenda', label: 'Agenda', icon: CalendarDays }, { to: '/app/projetos', label: 'Projetos', icon: FolderKanban }, { to: '/app/mensagens', label: 'Mensagens', icon: MessageCircle }].map((t) => (
           <NavLink key={t.to} to={t.to} className={isAt(t.to) ? 'active' : ''}>
             <t.icon />{t.label}{count(t.to) > 0 && <span className="badge">{count(t.to)}</span>}
           </NavLink>
@@ -138,7 +138,7 @@ export default function Layout() {
         ))}
         <div className="group-title">Estúdio</div>
         <div className="group">
-          <NavLink to="/ajustes" className="item link" style={{ color: 'var(--text)' }}><Settings style={{ width: 20, height: 20, color: 'var(--accent-ink)' }} /><span className="grow">Configurações</span></NavLink>
+          <NavLink to="/app/ajustes" className="item link" style={{ color: 'var(--text)' }}><Settings style={{ width: 20, height: 20, color: 'var(--accent-ink)' }} /><span className="grow">Configurações</span></NavLink>
           <button className="item link" style={{ width: '100%', border: 0, background: 'none', color: 'var(--bad)' }} onClick={() => supabase.auth.signOut()}><LogOut style={{ width: 20, height: 20 }} /><span>Sair</span></button>
         </div>
       </Sheet>

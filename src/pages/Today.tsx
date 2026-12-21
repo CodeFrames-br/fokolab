@@ -47,7 +47,7 @@ export default function Today() {
 
       <div className="cols">
         <section>
-          <div className="row" style={{ margin: '0 4px 8px' }}><h2 className="grow">Minhas tarefas</h2><Link to="/tarefas" className="small">Ver todas</Link></div>
+          <div className="row" style={{ margin: '0 4px 8px' }}><h2 className="grow">Minhas tarefas</h2><Link to="/app/tarefas" className="small">Ver todas</Link></div>
           <div className="group">
             {tasks.isLoading ? <div style={{ padding: 16 }}><Skeleton /></div> :
               mine.length ? mine.map((t) => <TaskRow key={t.id} t={t} />) :
@@ -60,11 +60,11 @@ export default function Today() {
         </section>
 
         <section>
-          <div className="row" style={{ margin: '0 4px 8px' }}><h2 className="grow">Hoje na agenda</h2><Link to="/agenda" className="small">Abrir agenda</Link></div>
+          <div className="row" style={{ margin: '0 4px 8px' }}><h2 className="grow">Hoje na agenda</h2><Link to="/app/agenda" className="small">Abrir agenda</Link></div>
           <div className="group">
             {events.isLoading ? <div style={{ padding: 16 }}><Skeleton /></div> :
               todayEv.length ? todayEv.map((e) => (
-                <Link to={e.project_id ? `/projetos/${e.project_id}` : '/agenda'} className="item link" key={e.id} style={{ color: 'var(--text)' }}>
+                <Link to={e.project_id ? `/app/projetos/${e.project_id}` : '/app/agenda'} className="item link" key={e.id} style={{ color: 'var(--text)' }}>
                   <span className="mono muted" style={{ width: 44 }}>{hhmm(e.start_time) || '—'}</span>
                   <span className="dot" style={{ background: eventColor(e.type) }} />
                   <span className="grow"><span style={{ display: 'block' }}>{e.title}</span><span className="sub">{e.type}{e.place ? ' · ' + e.place : ''}</span></span>

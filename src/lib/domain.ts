@@ -1,11 +1,8 @@
 export type Plan = 'conteudo' | 'casamento' | 'completo'
 export type ProjectType = 'empresarial' | 'casamento' | 'outros'
 
-export const PLANS: { id: Plan; name: string; desc: string }[] = [
-  { id: 'conteudo', name: 'Conteúdo', desc: 'Vídeo e foto para marcas, Instagram e redes' },
-  { id: 'casamento', name: 'Casamento e eventos', desc: 'Casamentos, eventos e ensaios' },
-  { id: 'completo', name: 'Completo', desc: 'Conteúdo e Casamento juntos, tudo liberado' },
-]
+import { PLANS as COMMERCIAL } from '../config/commercial'
+export const PLANS: { id: Plan; name: string; desc: string }[] = COMMERCIAL.map((p) => ({ id: p.id, name: p.name, desc: p.desc }))
 
 export const PROJECT_TYPES: Record<ProjectType, { name: string; desc: string; eventType: string }> = {
   empresarial: { name: 'Empresarial', desc: 'Marcas, empresas e conteúdo para redes', eventType: 'Captação business' },
