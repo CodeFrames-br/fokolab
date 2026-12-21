@@ -7,9 +7,9 @@ const C = { business: '#4a5bff', reuniao: '#32ade6', casamento: '#d8c3a0', estud
 export function Frame({ children, light, active = 'Meu dia', url = 'fokolab.com.br/app' }: { children: ReactNode; light?: boolean; active?: string; url?: string }) {
   const nav: [string, string[]][] = [
     ['Início', ['Meu dia', 'Agenda', 'Notificações']],
-    ['Comercial', ['CRM', 'Orçamentos', 'Clientes']],
+    ['Comercial', ['CRM', 'Orçamentos', 'Clientes', 'Contratos']],
     ['Produção', ['Projetos', 'Gravações']],
-    ['Flow', ['Fila de edição', 'Tarefas']],
+    ['Flow', ['Fila de edição', 'Aprovação', 'Tarefas']],
     ['Financeiro', ['Financeiro']],
   ]
   return (
@@ -32,35 +32,66 @@ const ev = (t: string, title: string, c: string, s: string) => (
   <div className="mk-row" key={title}><span className="t">{t}</span><span className="mk-dot" style={{ background: c }} /><span className="g">{title}</span><span className="s">{s}</span></div>
 )
 
-export function Overview({ name = 'Marina' }: { name?: string }) {
+type Kind = 'agency' | 'studio' | 'all'
+const DATA: Record<Kind, { studio: string; name: string; stats: [string, string][]; today: [string, string, string, string][]; tasks: [string, boolean][]; projects: [string, string, number, string][] }> = {
+  agency: {
+    studio: 'Agência Norte', name: 'Marina',
+    stats: [['8', 'Clientes ativos'], ['3', 'Gravações na semana'], ['5', 'Vídeos na fila'], ['R$ 12.800', 'A receber no mês']],
+    today: [['09:00', 'Reunião de briefing · Café Grão', C.reuniao, 'Online'], ['14:00', 'Captação mensal · Loja Ateliê', C.business, 'Centro'], ['17:30', 'Aprovação de roteiros · Clínica Vida', C.reuniao, 'Online']],
+    tasks: [['Aprovar roteiro dos 4 reels', true], ['Exportar vídeo institucional', false], ['Enviar proposta · Academia Move', false], ['Confirmar local da gravação', false]],
+    projects: [['Conteúdo de março · Loja Ateliê', 'Empresarial', 3, C.business], ['Lançamento · Clínica Vida', 'Empresarial', 2, C.business], ['Gestão de redes · Café Grão', 'Empresarial', 4, C.business]],
+  },
+  studio: {
+    studio: 'Estúdio Aurora', name: 'Bia',
+    stats: [['4', 'Casamentos no semestre'], ['3', 'Ensaios na semana'], ['2', 'Entregas pendentes'], ['R$ 12.800', 'A receber no mês']],
+    today: [['10:00', 'Ensaio newborn · Família Lima', C.estudio, 'Estúdio'], ['15:00', 'Reunião com noivos · Julia e Rafa', C.reuniao, 'Online'], ['19:30', 'Pré-wedding · Ana e Pedro', C.casamento, 'Parque']],
+    tasks: [['Enviar contrato · Julia e Rafa', true], ['Selecionar fotos · Família Lima', false], ['Montar cronograma · Ana e Pedro', false], ['Cobrar 3ª parcela · Bia e Léo', false]],
+    projects: [['Casamento Ana e Pedro', 'Casamento', 3, C.casamento], ['Casamento Julia e Rafa', 'Casamento', 1, C.casamento], ['Retratos · Clínica Vida', 'Outros', 2, C.outro]],
+  },
+  all: {
+    studio: 'Estúdio Aurora', name: 'Marina',
+    stats: [['6', 'Projetos ativos'], ['3', 'Gravações na semana'], ['4', 'Entregas na semana'], ['R$ 12.800', 'A receber no mês']],
+    today: [['09:00', 'Reunião de briefing · Café Grão', C.reuniao, 'Online'], ['14:00', 'Captação mensal · Loja Ateliê', C.business, 'Centro'], ['19:30', 'Ensaio pré-wedding · Ana e Pedro', C.casamento, 'Parque']],
+    tasks: [['Aprovar roteiro dos 4 reels', true], ['Separar prévia do casamento', false], ['Exportar vídeo institucional', false], ['Confirmar local da gravação', false]],
+    projects: [['Conteúdo de março · Loja Ateliê', 'Empresarial', 3, C.business], ['Casamento Ana e Pedro', 'Casamento', 2, C.casamento], ['Ensaio corporativo · Clínica Vida', 'Outros', 4, C.outro]],
+  },
+}
+export const INSIGHTS = ['Você possui 3 propostas aguardando retorno.', 'Existem 4 entregas previstas para esta semana.', 'R$ 12.800 em recebimentos previstos.', '2 projetos precisam de atenção.']
+
+export function Overview({ kind = 'all', insights = true }: { kind?: Kind; insights?: boolean }) {
+  const d = DATA[kind]
   return (
     <>
-      <div className="mk-title">Bom dia, <b>{name}</b></div>
-      <div className="mk-sub">Quinta-feira, 14 de março · Estúdio Aurora</div>
+      <div className="mk-title">Bom dia, <b>{d.name}</b></div>
+      <div className="mk-sub">Quinta-feira, 14 de março · {d.studio}</div>
+      {insights && <div className="mk-insights">{INSIGHTS.slice(0, 3).map((t, i) => <span key={t} style={{ animationDelay: `${0.5 + i * 0.12}s` }}><i />{t}</span>)}</div>}
       <div className="mk-stats">
-        <div className="mk-stat"><b>6</b><span>Projetos ativos</span></div>
-        <div className="mk-stat"><b>3</b><span>Gravações na semana</span></div>
-        <div className="mk-stat"><b>5</b><span>Tarefas para hoje</span></div>
-        <div className="mk-stat"><b>2</b><span>Mensagens novas</span></div>
+        {d.stats.map(([n, l], i) => <div className="mk-stat" key={l} style={{ animationDelay: `${0.35 + i * 0.08}s` }}><b>{n}</b><span>{l}</span></div>)}
       </div>
       <div className="mk-cols">
-        <div className="mk-card"><h5>Hoje na agenda</h5>
-          {ev('09:00', 'Reunião de briefing · Café Grão', C.reuniao, 'Online')}
-          {ev('14:00', 'Captação mensal · Loja Ateliê', C.business, 'Centro')}
-          {ev('19:30', 'Ensaio pré-wedding · Ana e Pedro', C.casamento, 'Parque')}
-        </div>
+        <div className="mk-card"><h5>Hoje na agenda</h5>{d.today.map(([t, a, c, s]) => ev(t, a, c, s))}</div>
         <div className="mk-card"><h5>Minhas tarefas</h5>
-          {[['Aprovar roteiro dos 4 reels', true], ['Separar prévia do casamento', false], ['Exportar vídeo institucional', false], ['Confirmar local da gravação', false]].map(([t, ok]) => (
-            <div className="mk-row" key={t as string}><span className={'mk-chk' + (ok ? ' ok' : '')} /><span className="g" style={{ textDecoration: ok ? 'line-through' : undefined, opacity: ok ? .55 : 1 }}>{t}</span></div>
+          {d.tasks.map(([t, ok]) => (
+            <div className="mk-row" key={t}><span className={'mk-chk' + (ok ? ' ok' : '')} /><span className="g" style={{ textDecoration: ok ? 'line-through' : undefined, opacity: ok ? .55 : 1 }}>{t}</span></div>
           ))}
         </div>
       </div>
       <div className="mk-card mk-hide-sm"><h5>Projetos em andamento</h5>
-        {[['Conteúdo de março · Loja Ateliê', 'Empresarial', 3, C.business], ['Casamento Ana e Pedro', 'Casamento', 2, C.casamento], ['Ensaio corporativo · Clínica Vida', 'Outros', 4, C.outro]].map(([n, t, s, c]) => (
-          <div className="mk-row" key={n as string}><span className="mk-dot" style={{ background: c as string }} /><span className="g">{n}</span><span className="mk-pill">{t}</span>
-            <span className="mk-bar" style={{ width: 90 }}>{[0, 1, 2, 3].map((i) => <i key={i} className={i < (s as number) ? 'on' : ''} />)}</span></div>
+        {d.projects.map(([n, t, s, c]) => (
+          <div className="mk-row" key={n}><span className="mk-dot" style={{ background: c }} /><span className="g">{n}</span><span className="mk-pill">{t}</span>
+            <span className="mk-bar" style={{ width: 90 }}>{[0, 1, 2, 3].map((i) => <i key={i} className={i < s ? 'on' : ''} />)}</span></div>
         ))}
       </div>
+    </>
+  )
+}
+
+export function Clients() {
+  const rows: [string, string, string][] = [['Loja Ateliê', 'Conteúdo mensal · 8 reels', 'Ativo'], ['Clínica Vida', 'Lançamento institucional', 'Ativo'], ['Café Grão', 'Gestão de redes', 'Ativo'], ['Ana e Pedro', 'Casamento · 14/09', 'Contrato'], ['Academia Move', 'Proposta enviada', 'Negociação']]
+  return (
+    <>
+      <div className="mk-title">Clientes</div>
+      <div className="mk-card">{rows.map(([n, d, s]) => <div className="mk-row" key={n}><span className="mk-av">{n[0]}</span><span className="g">{n}<span className="s" style={{ display: 'block' }}>{d}</span></span><span className="mk-pill">{s}</span></div>)}</div>
     </>
   )
 }
@@ -153,11 +184,11 @@ export function Commercial() {
   )
 }
 
-export const FIN: Record<string, { label: string; rev: number; exp: number; rec: number; bars: [string, number, boolean][] }> = {
-  mes: { label: 'Este mês', rev: 32500, exp: 14200, rec: 12800, bars: [['Sem 1', 7, false], ['Sem 2', 9, false], ['Sem 3', 8, true], ['Sem 4', 8.5, true]] },
-  tri: { label: 'Próximos 3 meses', rev: 91000, exp: 41800, rec: 38600, bars: [['Abr', 30, true], ['Mai', 31, true], ['Jun', 30, true]] },
-  sem: { label: 'Próximos 6 meses', rev: 176000, exp: 84300, rec: 61200, bars: [['Abr', 30, true], ['Mai', 31, true], ['Jun', 30, true], ['Jul', 28, true], ['Ago', 29, true], ['Set', 28, true]] },
-  ano: { label: 'Este ano', rev: 318000, exp: 151000, rec: 61200, bars: [['Jan', 24, false], ['Fev', 27, false], ['Mar', 32.5, false], ['Abr', 30, true], ['Mai', 31, true], ['Jun', 30, true]] },
+export const FIN: Record<string, { label: string; rev: number; exp: number; rec: number; late: number; bars: [string, number, boolean][] }> = {
+  mes: { label: 'Este mês', rev: 32500, exp: 14200, rec: 12800, late: 1900, bars: [['Sem 1', 7, false], ['Sem 2', 9, false], ['Sem 3', 8, true], ['Sem 4', 8.5, true]] },
+  tri: { label: 'Próximos 3 meses', rev: 91000, exp: 41800, rec: 38600, late: 1900, bars: [['Abr', 30, true], ['Mai', 31, true], ['Jun', 30, true]] },
+  sem: { label: 'Próximos 6 meses', rev: 176000, exp: 84300, rec: 61200, late: 1900, bars: [['Abr', 30, true], ['Mai', 31, true], ['Jun', 30, true], ['Jul', 28, true], ['Ago', 29, true], ['Set', 28, true]] },
+  ano: { label: 'Este ano', rev: 318000, exp: 151000, rec: 61200, late: 3400, bars: [['Jan', 24, false], ['Fev', 27, false], ['Mar', 32.5, false], ['Abr', 30, true], ['Mai', 31, true], ['Jun', 30, true]] },
 }
 export const brl = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
 
@@ -172,6 +203,11 @@ export function Finance({ period = 'mes' }: { period?: keyof typeof FIN }) {
         <div className="mk-stat"><b>{brl(f.exp)}</b><span>Despesas</span></div>
         <div className="mk-stat"><b style={{ color: '#30d158' }}>{brl(f.rev - f.exp)}</b><span>Resultado</span></div>
         <div className="mk-stat"><b>{brl(f.rec)}</b><span>A receber</span></div>
+      </div>
+      <div className="mk-split">
+        <span><i className="r" />Realizado <b>{brl(f.rev - f.rec)}</b></span>
+        <span><i className="p" />Previsto <b>{brl(f.rec)}</b></span>
+        <span><i className="l" />Em atraso <b>{brl(f.late)}</b></span>
       </div>
       <div className="mk-card">
         <h5>Receitas · {f.label}</h5>

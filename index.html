@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Fokolab — Gestão para agências, fotógrafos e estúdios</title>
-  <meta name="description" content="Organize clientes, projetos, agenda, produções e finanças em uma plataforma de gestão feita para agências, produtoras, fotógrafos e estúdios de casamento." />
+  <meta name="description" content="Seu negócio em foco. A plataforma de gestão para quem vive de criar: clientes, CRM, orçamentos, projetos, produção, equipe e financeiro em um só lugar." />
   <link rel="canonical" href="https://fokolab.com.br/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="fokolab" />
@@ -16,7 +16,7 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"fokolab","applicationCategory":"BusinessApplication","operatingSystem":"Web, iOS, macOS, Android","url":"https://fokolab.com.br/","description":"Plataforma de gestão para agências, produtoras, fotógrafos e estúdios de casamento.","offers":[{"@type":"Offer","name":"fokolab Agency","price":"149.00","priceCurrency":"BRL"},{"@type":"Offer","name":"fokolab Studio","price":"149.00","priceCurrency":"BRL"},{"@type":"Offer","name":"fokolab All","price":"179.00","priceCurrency":"BRL"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"fokolab","applicationCategory":"BusinessApplication","operatingSystem":"Web, iOS, macOS, Android","url":"https://fokolab.com.br/","description":"Plataforma de gestão para agências, produtoras, social media, videomakers, fotógrafos e estúdios de casamento.","offers":[{"@type":"Offer","name":"fokolab Agency","price":"149.00","priceCurrency":"BRL"},{"@type":"Offer","name":"fokolab Studio","price":"149.00","priceCurrency":"BRL"},{"@type":"Offer","name":"fokolab All","price":"179.00","priceCurrency":"BRL"}]}</script>
   <meta name="theme-color" content="#000000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -30,8 +30,17 @@
   <script>
     try { var t = localStorage.getItem('foko-theme') || 'noite'; if (t === 'auto') t = matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'noite'; document.documentElement.dataset.theme = t } catch (e) { document.documentElement.dataset.theme = 'noite' }
   </script>
+  <style>
+    .prerender { min-height: 100vh; background: #0b0b0c; color: #f5f5f7; padding: 120px max(20px, calc(50vw - 620px)) 80px; font-family: 'Inter Tight', -apple-system, sans-serif; }
+    .prerender h1 { font-size: clamp(44px, 8vw, 104px); line-height: .98; letter-spacing: -0.045em; font-weight: 500; margin: 0 0 28px; max-width: 1000px; }
+    .prerender p { color: #a1a1a6; font-size: 18px; max-width: 620px; margin: 0 0 10px; }
+    .prerender .pr-logo { color: #f5f5f7; font-weight: 600; font-size: 22px; letter-spacing: -0.045em; margin-bottom: 64px; }
+    .prerender .pr-logo b { color: #7b88ff; font-weight: 600; }
+  </style>
 </head>
 <body>
+  <!-- Formulário estático para o Netlify Forms reconhecer o formulário de contato (a página real é React). -->
+  <form name="contato" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="bot-field" /><input name="nome" /><input name="email" /><input name="assunto" /><textarea name="mensagem"></textarea></form>
   <div id="root"></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>

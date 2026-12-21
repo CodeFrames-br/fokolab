@@ -4,6 +4,7 @@ import { useSession } from './lib/session'
 import Layout from './components/Layout'
 import Auth from './pages/Auth'
 import { Skeleton } from './components/ui'
+import { SEGMENTS } from './config/segments'
 
 const Today = lazy(() => import('./pages/Today'))
 const Agenda = lazy(() => import('./pages/Agenda'))
@@ -28,6 +29,10 @@ const PublicApproval = lazy(() => import('./pages/Flow').then((m) => ({ default:
 const Finance = lazy(() => import('./pages/Finance'))
 const PublicCharge = lazy(() => import('./pages/Finance').then((m) => ({ default: m.PublicCharge })))
 const Landing = lazy(() => import('./landing/Landing'))
+const SegmentPage = lazy(() => import('./landing/SegmentPage'))
+const Terms = lazy(() => import('./landing/Legal').then((m) => ({ default: m.Terms })))
+const Privacy = lazy(() => import('./landing/Legal').then((m) => ({ default: m.Privacy })))
+const Contact = lazy(() => import('./landing/Legal').then((m) => ({ default: m.Contact })))
 
 function Splash() {
   return <div className="gate"><div className="glow" /><div className="gate-brand" style={{ opacity: .9 }}>foko<span>lab</span></div></div>
@@ -92,6 +97,10 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#000' }} />}><Landing /></Suspense>} />
+      {SEGMENTS.map((sg) => <Route key={sg.slug} path={'/' + sg.slug} element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#000' }} />}><SegmentPage /></Suspense>} />)}
+      <Route path="/termos-de-uso" element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#000' }} />}><Terms /></Suspense>} />
+      <Route path="/politica-de-privacidade" element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#000' }} />}><Privacy /></Suspense>} />
+      <Route path="/contato" element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#000' }} />}><Contact /></Suspense>} />
       <Route path="/login" element={<PublicAuth mode="entrar" />} />
       <Route path="/cadastro" element={<PublicAuth mode="criar" />} />
       <Route path="/app/*" element={<SystemApp />} />
