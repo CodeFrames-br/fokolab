@@ -25,7 +25,7 @@ export default function Projects() {
   return (
     <>
       <PageHead title="Projetos" sub="Do briefing ao dia de gravação, tudo dentro de cada projeto."
-        action={<Link className="btn primary" to="/projetos/novo"><Plus />Novo projeto</Link>} />
+        action={<Link className="btn primary" to="/app/projetos/novo"><Plus />Novo projeto</Link>} />
       <div style={{ marginBottom: 16 }}>
         <Seg label="Filtrar por tipo" value={filter} onChange={setFilter} options={[{ id: 'all', label: 'Todos' }, ...types.map((t) => ({ id: t, label: PROJECT_TYPES[t].name }))]} />
       </div>
@@ -36,7 +36,7 @@ export default function Projects() {
             const next = sh.filter((e) => e.starts_on >= td)[0]
             const d = stepsDone(p, sh.length)
             return (
-              <button key={p.id} className="card p-card" onClick={() => nav(`/projetos/${p.id}`)}>
+              <button key={p.id} className="card p-card" onClick={() => nav(`/app/projetos/${p.id}`)}>
                 <span className="row wrap" style={{ gap: 6 }}>
                   <span className="pill"><i className="dot" style={{ background: typeColor(p.type), width: 8, height: 8 }} />{PROJECT_TYPES[p.type].name}</span>
                   <span className="pill">{p.status}</span>
@@ -51,7 +51,7 @@ export default function Projects() {
         </div>
       ) : (
         <div className="card"><Empty icon={<FolderKanban />} title="Nenhum projeto ainda" text="Crie o primeiro e siga as etapas: briefing, roteiro e dia de gravação.">
-          <Link className="btn primary" to="/projetos/novo" style={{ marginTop: 12 }}><Plus />Novo projeto</Link></Empty></div>
+          <Link className="btn primary" to="/app/projetos/novo" style={{ marginTop: 12 }}><Plus />Novo projeto</Link></Empty></div>
       )}
     </>
   )
@@ -80,13 +80,13 @@ export function NewProject() {
       if (isOwner && f.value) await supabase.from('project_private').insert({ project_id: p.id, organization_id: org!.id, budget_value_cents: toCents(f.value) })
       notify(org!.id, `${profile?.full_name} criou o projeto ${p.name}`)
       qc.invalidateQueries({ queryKey: ['projects'] })
-      nav(`/projetos/${p.id}?etapa=briefing`)
+      nav(`/app/projetos/${p.id}?etapa=briefing`)
     } catch (x) { setErr('Não foi possível criar o projeto. ' + ((x as Error).message ?? '')); setBusy(false) }
   }
 
   return (
     <>
-      <PageHead title="Novo projeto" sub="Comece pelo tipo: ele define o briefing, o roteiro e a cor na agenda." back={{ to: '/projetos', label: 'Projetos' }} />
+      <PageHead title="Novo projeto" sub="Comece pelo tipo: ele define o briefing, o roteiro e a cor na agenda." back={{ to: '/app/projetos', label: 'Projetos' }} />
       <form className="stack" style={{ gap: 24, maxWidth: 820 }} onSubmit={submit}>
         <div className="type-cards">
           {types.map((t) => (
@@ -122,7 +122,7 @@ export function Shoots() {
   const row = (e: (typeof all)[number]) => {
     const p = name(e.project_id)
     return (
-      <Link key={e.id} to={`/projetos/${e.project_id}?etapa=gravacao`} className="item link" style={{ color: 'var(--text)' }}>
+      <Link key={e.id} to={`/app/projetos/${e.project_id}?etapa=gravacao`} className="item link" style={{ color: 'var(--text)' }}>
         <span className="mono muted" style={{ width: 84 }}>{ddmm(e.starts_on)} {hhmm(e.start_time)}</span>
         <span className="dot" style={{ background: eventColor(e.type) }} />
         <span className="grow">{p?.name ?? e.title}<span className="sub" style={{ display: 'block' }}>{p?.client_name}{e.place ? ' · ' + e.place : ''}</span></span>

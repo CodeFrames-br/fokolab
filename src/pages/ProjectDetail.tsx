@@ -49,7 +49,7 @@ export default function ProjectDetail() {
   return (
     <>
       <PageHead title={p.name} sub={`${p.client_name} · ${PROJECT_TYPES[p.type].name}${p.due_on ? ' · entrega ' + ddmm(p.due_on) : ''}`}
-        back={{ to: '/projetos', label: 'Projetos' }} action={<span className="pill" style={{ fontSize: 13, padding: '6px 12px' }}>{p.status}</span>} />
+        back={{ to: '/app/projetos', label: 'Projetos' }} action={<span className="pill" style={{ fontSize: 13, padding: '6px 12px' }}>{p.status}</span>} />
       <div className="steps" role="tablist">
         {steps.map(([k, l], i) => (
           <button key={k} role="tab" aria-selected={tab === k} className={`step${tab === k ? ' current' : ''}${done[i] ? ' done' : ''}`} onClick={() => setSp({ etapa: k }, { replace: true })}>
@@ -81,7 +81,7 @@ function Dados({ p, value, reload, orgPlan }: { p: Project; value: number | null
     if (f.name !== p.name || f.client !== p.client_name) await supabase.from('calendar_events').update({ title: `${f.name.trim()} · ${f.client.trim()}` }).eq('project_id', p.id)
     toast('Projeto salvo.'); reload()
   }
-  const remove = async () => { await supabase.from('projects').delete().eq('id', p.id); reload(); nav('/projetos') }
+  const remove = async () => { await supabase.from('projects').delete().eq('id', p.id); reload(); nav('/app/projetos') }
   return (
     <form className="card form-grid" onSubmit={save}>
       <label className="field">Nome do projeto<input className="input" value={f.name} onChange={set('name')} required /></label>

@@ -16,7 +16,7 @@ export function EventRow({ e, showDate }: { e: CalEvent; showDate?: boolean }) {
       <span className="mono muted" style={{ width: showDate ? 84 : 44 }}>{showDate ? ddmm(e.starts_on) + ' ' : ''}{hhmm(e.start_time) || '—'}</span>
       <span className="dot" style={{ background: eventColor(e.type) }} />
       <span className="grow">
-        {e.project_id ? <Link to={`/projetos/${e.project_id}`} style={{ color: 'var(--text)' }}>{e.title}</Link> : e.title}
+        {e.project_id ? <Link to={`/app/projetos/${e.project_id}`} style={{ color: 'var(--text)' }}>{e.title}</Link> : e.title}
         <span className="sub" style={{ display: 'block' }}>{e.type}{e.place ? ' · ' + e.place : ''}</span>
       </span>
       {!e.project_id && <button className="btn icon plain" aria-label="Apagar compromisso" onClick={() => save.mutate({ kind: 'delete', id: e.id })}><Trash2 /></button>}
