@@ -175,7 +175,7 @@ export function Finance({ period = 'mes' }: { period?: keyof typeof FIN }) {
       </div>
       <div className="mk-card">
         <h5>Receitas · {f.label}</h5>
-        <div className="mk-bars">{f.bars.map(([l, v, fc]) => <div key={l}><i className={fc ? 'fc' : ''} style={{ height: `${(v / max) * 100}%` }} />{l}</div>)}</div>
+        <div className="mk-bars">{f.bars.map(([l, v, fc]) => <div key={l}><u><i className={fc ? 'fc' : ''} style={{ height: `${(v / max) * 100}%` }} /></u>{l}</div>)}</div>
         <div className="mk-legend" style={{ marginTop: 10 }}><span><i />Realizado</span><span><i className="fc" />Previsto</span></div>
       </div>
     </>
