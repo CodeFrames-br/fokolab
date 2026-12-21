@@ -300,7 +300,7 @@ export function TeamSection() {
           <div className="team-desk focus-frame"><Frame light active="Tarefas"><Team /></Frame></div>
           <div className="team-phone"><PhoneToday /></div>
         </div>
-        <p className="h3 rv" style={{ marginTop: 72 }}>Cada pessoa acessa aquilo que precisa para trabalhar.</p>
+        <p className="h3 rv" style={{ marginTop: 56 }}>Cada pessoa acessa aquilo que precisa para trabalhar.</p>
         <div className="roles">
           <div className="rv"><b>Editor</b><span>Visualiza suas tarefas e prazos.</span></div>
           <div className="rv"><b>Fotógrafo</b><span>Acompanha eventos e compromissos.</span></div>
