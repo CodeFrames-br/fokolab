@@ -5,4 +5,7 @@ Disallow: /cadastro
 Disallow: /p/
 Disallow: /aprovar/
 Disallow: /pagar/
+Disallow: /termos-de-uso
+Disallow: /politica-de-privacidade
+
 Sitemap: https://fokolab.com.br/sitemap.xml

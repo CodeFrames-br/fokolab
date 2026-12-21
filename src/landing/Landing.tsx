@@ -1,110 +1,109 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import './landing.css'
-import { ANNUAL, BRAND, FEATURES, PLANS, SEAT, type Slug } from '../config/commercial'
+import { BRAND, PLANS, featuresFor, type Slug } from '../config/commercial'
+import { ALL_SEGMENT, PICKS, segmentBySlug, type Segment } from '../config/segments'
 import { track } from '../lib/track'
-import { Calendar, Commercial, Finance, FIN, Frame, Overview, PhoneToday, Production, Team, brl } from './Mock'
+import { Calendar, Commercial, Finance, FIN, Frame, INSIGHTS, Overview, PhoneToday, Production, Team, brl } from './Mock'
+import {
+  Arrow, DemoProvider, Faq, Footer, Header, Journey, Manifesto, MobileCta, Photo, Pricing, Security,
+  captureCampaign, institutionalVideo, savePick, savedPick, signupHref, useDemo, useReveal, useSeo,
+} from './shared'
 
-const reais = (c: number) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 0 })
-const Arrow = () => <span className="arrow" aria-hidden="true">↗</span>
-const Soon = () => <span className="soon">Em breve</span>
-
-/* ── Comportamentos: revelação por foco, cabeçalho e progresso de rolagem ── */
-function useLanding() {
-  useEffect(() => {
-    document.title = 'Fokolab — Gestão para agências, fotógrafos e estúdios'
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: 0.18 })
-    document.querySelectorAll('.lp .rv, .lp .focus-frame, .lp .conv').forEach((el) => io.observe(el))
-    return () => io.disconnect()
-  }, [])
+const pickSegment = (id: string | null): Segment | null => {
+  const p = PICKS.find((x) => x.id === id)
+  if (!p) return null
+  return p.seg ? segmentBySlug(p.seg) ?? null : ALL_SEGMENT
 }
 
-function Header() {
-  const [solid, setSolid] = useState(false)
-  const [drop, setDrop] = useState(false)
-  const [menu, setMenu] = useState(false)
-  useEffect(() => {
-    const on = () => setSolid(window.scrollY > window.innerHeight * 0.75)
-    on(); window.addEventListener('scroll', on, { passive: true })
-    return () => window.removeEventListener('scroll', on)
-  }, [])
-  useEffect(() => { document.body.style.overflow = menu ? 'hidden' : ''; return () => { document.body.style.overflow = '' } }, [menu])
-  const go = () => { setMenu(false); setDrop(false) }
-  return (
-    <header className={'lp-head' + (solid ? ' solid' : '')}>
-      <div className="wrap bar">
-        <a href="#topo" className="lp-logo" aria-label="fokolab, início">foko<b>lab</b>.</a>
-        <nav className="lp-nav" aria-label="Seções">
-          <a href="#visao">Visão geral</a>
-          <div className="lp-drop" onMouseLeave={() => setDrop(false)}>
-            <button aria-expanded={drop} aria-haspopup="true" onClick={() => setDrop(!drop)} onMouseEnter={() => setDrop(true)}>Soluções</button>
-            {drop && (
-              <div className="lp-drop-menu" role="menu">
-                {PLANS.map((p) => <a role="menuitem" key={p.slug} href={'#' + p.slug} onClick={go}><b>{p.name}</b><span>{p.audience}</span></a>)}
-              </div>
-            )}
-          </div>
-          <a href="#funcionalidades">Funcionalidades</a>
-          <a href="#planos">Planos</a>
-          <a href="#duvidas">Dúvidas</a>
-        </nav>
-        <div className="right">
-          <Link to="/login" className="enter">Entrar</Link>
-          <a href="#planos" className="btn btn-primary btn-sm" onClick={() => track('cta_comecar', { origem: 'header' })}>Começar agora <Arrow /></a>
-          <button className="lp-burger" aria-label="Abrir menu" aria-expanded={menu} onClick={() => setMenu(true)}><span /><span /></button>
-        </div>
-      </div>
-      {menu && (
-        <div className="lp-mobile" role="dialog" aria-modal="true" aria-label="Menu">
-          <div className="top"><span className="lp-logo">foko<b style={{ color: 'var(--blue)' }}>lab</b>.</span><button className="btn btn-ghost btn-sm" onClick={() => setMenu(false)}>Fechar</button></div>
-          <nav>
-            <a href="#visao" onClick={go}>Visão geral</a>
-            <a href="#solucoes" onClick={go}>Soluções</a>
-            {PLANS.map((p) => <a key={p.slug} className="sub" href={'#' + p.slug} onClick={go}>{p.name}</a>)}
-            <a href="#funcionalidades" onClick={go}>Funcionalidades</a>
-            <a href="#planos" onClick={go}>Planos</a>
-            <a href="#duvidas" onClick={go}>Dúvidas</a>
-          </nav>
-          <div className="cta-row">
-            <Link to="/login" className="btn btn-ghost">Entrar</Link>
-            <a href="#planos" className="btn btn-primary" onClick={() => { go(); track('cta_comecar', { origem: 'menu' }) }}>Começar agora</a>
-          </div>
-        </div>
-      )}
-    </header>
-  )
-}
-
-function Hero() {
+/* 02 · Hero */
+function Hero({ seg }: { seg: Segment | null }) {
+  const demo = useDemo()
   return (
     <section className="dark lp-hero" id="topo">
       <div className="glow" aria-hidden="true" />
       <div className="wrap copy">
-        <h1 className="h1 rv">Seu negócio<br />em <span className="accent">foco.</span></h1>
+        <h1 className="h1 rv">Seu negócio<br />em <span className="accent focus-word">foco.</span></h1>
         <div className="rv d1">
           <p className="sub">{BRAND.signature}</p>
-          <p className="txt">Projetos, produções, agenda e equipe, com clientes e finanças chegando em breve. Tudo o que você precisa para gerir seu negócio criativo em um só lugar.</p>
+          <p className="txt">Do primeiro orçamento à última entrega. Organize clientes, projetos, produções, equipe e finanças com uma visão completa do seu negócio.</p>
           <div className="cta-row">
             <a href="#planos" className="btn btn-primary" onClick={() => track('cta_comecar', { origem: 'hero' })}>Começar agora <Arrow /></a>
-            <a href="#visao" className="btn btn-ghost" onClick={() => track('cta_demonstracao')}>Ver demonstração</a>
+            <button className="btn btn-ghost" onClick={demo.open}>Ver demonstração</button>
           </div>
         </div>
       </div>
       <div className="lp-stage">
-        <div className="screen hero-in"><Frame><Overview /></Frame></div>
+        <div className="screen hero-in demo-swap" key={seg?.kind ?? 'geral'}><Frame><Overview kind={seg?.kind ?? 'all'} /></Frame></div>
         <div className="fade" aria-hidden="true" />
       </div>
     </section>
   )
 }
 
+/* 03 · O que você faz? */
+function Identify({ pick, setPick }: { pick: string | null; setPick: (id: string | null) => void }) {
+  const seg = pickSegment(pick)
+  const plan = seg ? PLANS.find((p) => p.slug === seg.plan)! : null
+  const segFeatures = seg ? featuresFor(seg.plan).filter((f) => seg.priorities.includes(f.name)) : []
+  return (
+    <section className="white" id="para-voce" aria-labelledby="id-t">
+      <div className="wrap">
+        <p className="eyebrow rv">Para quem vive de criar</p>
+        <h2 className="h2 rv" id="id-t">O que você faz?</h2>
+        <p className="lead rv d1">Conheça o fokolab pela perspectiva do seu negócio.</p>
+        <div className="picks rv" role="radiogroup" aria-label="Escolha sua área">
+          {PICKS.map((p) => (
+            <button key={p.id} role="radio" aria-checked={pick === p.id} onClick={() => setPick(pick === p.id ? null : p.id)}>{p.label}</button>
+          ))}
+        </div>
+        {seg && plan ? (
+          <div className="persona demo-swap" key={pick} aria-live="polite">
+            <div className="persona-head">
+              <Photo k={seg.photo} className="persona-ph" sizes="(max-width: 960px) 100vw, 50vw" />
+              <div>
+                <p className="eyebrow">{seg.eyebrow}</p>
+                <h3 className="h2 persona-t">{seg.headline.split('\n').map((l, i) => <span key={i}>{l}<br /></span>)}</h3>
+                <p className="lead">{seg.sub}</p>
+                <ul className="pains-mini">{seg.pains.map((p) => <li key={p}>{p}</li>)}</ul>
+              </div>
+            </div>
+            <div className="persona-body">
+              <div className="focus-frame in"><Frame light active="Meu dia"><Overview kind={seg.kind} /></Frame><p className="demo-note">Dados fictícios, apenas para demonstração.</p></div>
+              <div className="persona-side">
+                <h4>O que mais vai ajudar você</h4>
+                <ul className="feat">{segFeatures.map((f) => <li key={f.name}>{f.name}</li>)}</ul>
+                <h4>Projetos como os seus</h4>
+                <ul className="ex">{seg.examples.map(([t, d]) => <li key={t}><b>{t}</b><span>{d}</span></li>)}</ul>
+                <div className="rec-plan">
+                  <span>Plano recomendado</span>
+                  <b>{plan.name}</b>
+                  <p>{seg.money.title}</p>
+                  <div className="cta-row" style={{ marginTop: 16 }}>
+                    <Link to={signupHref(plan.slug, 0, seg.slug || 'tudo')} className="btn btn-primary" onClick={() => track('plan_selected', { plano: plan.slug, origem: 'perfil', segmento: pick })}>{seg.cta} <Arrow /></Link>
+                    {seg.slug && <Link to={'/' + seg.slug} className="btn btn-ghost">Ver página completa</Link>}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button className="back-all" onClick={() => setPick(null)}>← Voltar à visão geral</button>
+          </div>
+        ) : (
+          <p className="pick-hint rv">Escolha uma opção para ver exemplos, telas e o plano mais indicado para você.</p>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/* 04 · A dor */
 const FRAGS: { t: string; s: string; x: string; y: string; dx: number; dy: number; r: number; keep?: boolean }[] = [
-  { t: 'Briefing do cliente', s: 'WhatsApp · 23 mensagens', x: '4%', y: '8%', dx: -60, dy: -30, r: -6 },
-  { t: 'Planilha_financeiro_v7.xlsx', s: 'Editado há 3 semanas', x: '68%', y: '6%', dx: 70, dy: -40, r: 5 },
-  { t: 'Gravação sábado?', s: 'Bloco de notas', x: '80%', y: '34%', dx: 80, dy: 10, r: 8 },
-  { t: 'Proposta enviada', s: 'Sem resposta há 9 dias', x: '2%', y: '46%', dx: -70, dy: 20, r: 4 },
-  { t: 'Cobrança vence hoje', s: 'E-mail', x: '72%', y: '62%', dx: 60, dy: 40, r: -5, keep: true },
-  { t: 'Roteiro final (2).docx', s: 'Downloads', x: '10%', y: '78%', dx: -40, dy: 60, r: -8 },
+  { t: 'Briefing do cliente', s: 'WhatsApp · 23 mensagens', x: '-4%', y: '6%', dx: -60, dy: -30, r: -6 },
+  { t: 'Planilha_financeiro_v7.xlsx', s: 'Editado há 3 semanas', x: '70%', y: '-4%', dx: 70, dy: -40, r: 5 },
+  { t: 'Roteiro em revisão', s: 'Versão 4 · sem aprovação', x: '78%', y: '40%', dx: 80, dy: 10, r: 8 },
+  { t: 'Proposta enviada', s: 'Sem resposta há 9 dias', x: '-6%', y: '58%', dx: -70, dy: 20, r: 4 },
+  { t: 'Cobrança vence hoje', s: 'E-mail', x: '66%', y: '84%', dx: 60, dy: 40, r: -5, keep: true },
+  { t: 'Entrega atrasada', s: 'Cliente perguntou 2 vezes', x: '14%', y: '90%', dx: -40, dy: 60, r: -8 },
 ]
 const QUESTIONS = [
   'Quanto você tem para receber nos próximos três meses?',
@@ -114,33 +113,39 @@ const QUESTIONS = [
   'Quais entregas estão em risco de atraso?',
   'Quanto do seu faturamento realmente sobra?',
 ]
-function Pain() {
-  const ref = useRef<HTMLElement>(null)
+export function useScrollProgress<T extends HTMLElement>() {
+  const ref = useRef<T>(null)
   useEffect(() => {
     const el = ref.current
     if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) { el?.style.setProperty('--p', '1'); return }
     let raf = 0
     const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
       const r = el.getBoundingClientRect(), vh = window.innerHeight
-      const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height * 0.6)))
-      el.style.setProperty('--p', p.toFixed(3))
+      el.style.setProperty('--p', Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height * 0.7))).toFixed(3))
     }) }
     on(); window.addEventListener('scroll', on, { passive: true })
     return () => { window.removeEventListener('scroll', on); cancelAnimationFrame(raf) }
   }, [])
+  return ref
+}
+function Pain() {
+  const vis = useScrollProgress<HTMLDivElement>()
   return (
-    <section className="pain" ref={ref} aria-labelledby="dor">
-      <div className="chaos" aria-hidden="true">
-        {FRAGS.map((f) => (
-          <div key={f.t} className={'frag' + (f.keep ? ' keep' : '')} style={{ left: f.x, top: f.y, ['--dx' as string]: f.dx + 'px', ['--dy' as string]: f.dy + 'px', ['--r' as string]: f.r + 'deg' }}>
-            {f.t}<small>{f.s}</small>
-          </div>
-        ))}
-      </div>
+    <section className="pain" aria-labelledby="dor">
       <div className="wrap inner">
         <p className="eyebrow rv">O problema</p>
         <h2 className="h2 rv" id="dor" style={{ maxWidth: 940 }}>Você está tão perto da operação que perdeu a visão do todo.</h2>
         <p className="lead rv d1">Entre reuniões, gravações, edições, atendimentos e entregas, sobra pouco tempo para entender como o seu negócio realmente está.</p>
+        <div className="pain-visual" ref={vis}>
+          <Photo k="editor" className="pain-ph" sizes="(max-width: 960px) 100vw, 1240px" />
+          <div className="chaos" aria-hidden="true">
+            {FRAGS.map((f) => (
+              <div key={f.t} className={'frag' + (f.keep ? ' keep' : '')} style={{ left: f.x, top: f.y, ['--dx' as string]: f.dx + 'px', ['--dy' as string]: f.dy + 'px', ['--r' as string]: f.r + 'deg' }}>
+                {f.t}<small>{f.s}</small>
+              </div>
+            ))}
+          </div>
+        </div>
         <ol className="qs">
           {QUESTIONS.map((q, i) => <li key={q} className="rv"><span>{String(i + 1).padStart(2, '0')}</span>{q}</li>)}
         </ol>
@@ -150,13 +155,14 @@ function Pain() {
   )
 }
 
-const TABS: { k: string; label: string; soon?: boolean; note: [string, string][] }[] = [
-  { k: 'geral', label: 'Visão geral', note: [['O seu dia em uma tela.', 'Tarefas, compromissos e projetos que pedem atenção hoje.'], ['Projetos com progresso visível.', 'Cada etapa concluída aparece na barra do projeto.']] },
-  { k: 'comercial', label: 'Comercial', note: [['Identifique propostas sem retorno.', 'Saiba quem precisa de um lembrete antes de perder o negócio.'], ['Funil do primeiro contato ao fechado.', 'Com valor estimado e próximo passo.']] },
-  { k: 'financeiro', label: 'Financeiro', note: [['Visualize suas receitas futuras.', 'Realizado e previsto lado a lado.'], ['Entenda o que sobra.', 'Faturamento, despesas e resultado do período.']] },
-  { k: 'producao', label: 'Produção', note: [['Do briefing ao dia de gravação.', 'Quatro etapas claras dentro de cada projeto.'], ['Roteiro ou cronograma.', 'No casamento, o roteiro vira o cronograma do dia.']] },
-  { k: 'agenda', label: 'Agenda', note: [['Cada captação com a sua cor.', 'Business, reunião, casamento e estúdio.'], ['Gravações entram sozinhas.', 'Marcou no projeto, apareceu na agenda.']] },
-  { k: 'equipe', label: 'Equipe', note: [['Acompanhe a capacidade da sua equipe.', 'Tarefas por pessoa e por prazo.'], ['Comunicação sem ruído.', 'Um chat só do estúdio.']] },
+/* 05 · Visão 360º */
+const TABS: { k: string; label: string; insight: string; note: [string, string][] }[] = [
+  { k: 'geral', label: 'Visão geral', insight: INSIGHTS[3], note: [['O seu dia em uma tela.', 'Tarefas, compromissos e projetos que pedem atenção hoje.'], ['Projetos com progresso visível.', 'Cada etapa concluída aparece na barra do projeto.']] },
+  { k: 'comercial', label: 'Comercial', insight: INSIGHTS[0], note: [['Identifique propostas sem retorno.', 'Saiba quem precisa de um lembrete antes de perder o negócio.'], ['Funil do primeiro contato ao fechado.', 'Com valor estimado e próximo passo.']] },
+  { k: 'financeiro', label: 'Financeiro', insight: INSIGHTS[2], note: [['Visualize suas receitas futuras.', 'Realizado e previsto lado a lado.'], ['Entenda o que sobra.', 'Faturamento, despesas e resultado do período.']] },
+  { k: 'producao', label: 'Produção', insight: INSIGHTS[1], note: [['Do briefing ao dia de gravação.', 'Etapas claras dentro de cada projeto.'], ['Roteiro ou cronograma.', 'No casamento, o roteiro vira o cronograma do dia.']] },
+  { k: 'agenda', label: 'Agenda', insight: '3 gravações e 1 casamento nesta semana.', note: [['Cada compromisso com a sua cor.', 'Captação, reunião, casamento e estúdio.'], ['Gravações entram sozinhas.', 'Marcou no projeto, apareceu na agenda.']] },
+  { k: 'equipe', label: 'Equipe', insight: 'Lucas tem 2 edições para hoje.', note: [['Acompanhe a capacidade da equipe.', 'Tarefas por pessoa e por prazo.'], ['Comunicação sem ruído.', 'Um chat só do estúdio.']] },
 ]
 function Vision() {
   const [tab, setTab] = useState('geral')
@@ -166,24 +172,22 @@ function Vision() {
   return (
     <section className="dark" id="visao" aria-labelledby="visao-t">
       <div className="wrap">
-        <p className="eyebrow rv">Visão geral</p>
+        <p className="eyebrow rv">Visão 360º</p>
         <h2 className="h2 rv" id="visao-t">Uma visão 360º<br />do seu negócio.</h2>
-        <p className="lead rv d1">Do primeiro contato com o cliente ao último pagamento. Acompanhe cada etapa da sua operação e tome decisões com mais segurança.</p>
+        <p className="lead rv d1">Entenda o que está acontecendo hoje, antecipe o que vem pela frente e tome decisões com mais segurança.</p>
         <div className="tabs" role="tablist" aria-label="Áreas do sistema">
           {TABS.map((x, i) => (
-            <button key={x.k} role="tab" aria-selected={tab === x.k} aria-controls="demo-panel" onClick={() => setTab(x.k)}>
+            <button key={x.k} role="tab" id={'tab-' + x.k} aria-selected={tab === x.k} aria-controls="demo-panel" onClick={() => setTab(x.k)}>
               <small>{String(i + 1).padStart(2, '0')}</small>{x.label}
             </button>
           ))}
         </div>
-        <div className="demo" id="demo-panel" role="tabpanel" aria-label={t.label}>
-          <div className="demo-swap focus-frame" key={tab} style={{ position: 'relative' }}>
-            <Frame active={active}>{screen}</Frame>
-            {t.soon && <span className="soon mk-preview">Prévia · Em breve</span>}
-          </div>
+        <div className="demo" id="demo-panel" role="tabpanel" aria-labelledby={'tab-' + tab}>
+          <div className="demo-swap focus-frame" key={tab}><Frame active={active}>{screen}</Frame></div>
           <div className="notes">
+            <p className="insight demo-swap" key={'i' + tab}><i aria-hidden="true" />{t.insight}</p>
             {t.note.map(([b, s]) => <div key={b}><b>{b}</b><span>{s}</span></div>)}
-            <p className="demo-note">Dados fictícios, apenas para demonstração.{t.soon ? ' Este módulo está em desenvolvimento.' : ''}</p>
+            <p className="demo-note">Dados fictícios, apenas para demonstração.</p>
           </div>
         </div>
       </div>
@@ -191,49 +195,73 @@ function Vision() {
   )
 }
 
-const SOL: Record<Slug, { tab: string; title: string; lines: string[]; after: string; cta: string; visual: JSX.Element }> = {
-  agency: { tab: 'Agências e produtoras', title: 'Sua produção em foco.', lines: ['Quantos vídeos precisam ser editados esta semana?', 'Quem está responsável pela próxima gravação?', 'Qual cliente ainda precisa aprovar o material?'], after: 'Tenha essas respostas sem precisar mandar uma mensagem.', cta: 'Conhecer o Agency', visual: <Frame light active="Projetos"><Production /></Frame> },
-  studio: { tab: 'Fotografia e casamento', title: 'Cada história merece atenção. Cada detalhe também.', lines: ['Um casamento pode ser fechado hoje e acontecer daqui a dois anos. Entre essas duas datas, existem dezenas de detalhes que precisam ser lembrados.'], after: 'O fokolab acompanha cada etapa dessa história.', cta: 'Conhecer o Studio', visual: <Frame light active="Projetos"><Production wedding /></Frame> },
-  all: { tab: 'Quero os dois', title: 'Dois universos. Uma gestão integrada.', lines: ['Produza conteúdo para marcas durante a semana.', 'Registre histórias nos finais de semana.', 'Acompanhe tudo em um único lugar.'], after: '', cta: 'Conhecer o fokolab completo', visual: <Frame light active="Agenda"><Calendar /></Frame> },
+/* 06 · Demonstração */
+function DemoSection() {
+  const demo = useDemo()
+  const steps = ['Conheça sua operação', 'Organize seus clientes', 'Acompanhe seus projetos', 'Planeje suas próximas produções', 'Distribua tarefas para sua equipe', 'Visualize seu financeiro', 'Conheça os planos']
+  return (
+    <section className="paper" id="demonstracao" aria-labelledby="demo-t">
+      <div className="wrap demo-launch">
+        <div>
+          <p className="eyebrow rv">Demonstração</p>
+          <h2 className="h2 rv" id="demo-t">Veja o fokolab<br />por dentro.</h2>
+          <p className="lead rv d1">Um tour guiado de dois minutos pelas telas reais do sistema, com dados fictícios. Avance no seu ritmo.</p>
+          <div className="cta-row rv"><button className="btn btn-ink" onClick={demo.open}>Começar demonstração <Arrow /></button></div>
+          {institutionalVideo && <video className="inst-video" src={institutionalVideo.src} poster={institutionalVideo.poster} controls preload="none" />}
+        </div>
+        <ol className="demo-steps">{steps.map((s, i) => <li key={s} className="rv"><span>{String(i + 1).padStart(2, '0')}</span><button onClick={demo.open}>{s}</button></li>)}</ol>
+      </div>
+    </section>
+  )
 }
-function Solutions() {
-  const initial = (): Slug => { const h = location.hash.slice(1); return h === 'studio' || h === 'all' ? h : 'agency' }
+
+/* 07 · Soluções */
+const SOL: Record<Slug, { tab: string; title: string; text: string; journey: string[]; benefits: string[]; cta: string; photo: 'reuniao' | 'casamento' | 'moda'; visual: JSX.Element }> = {
+  agency: { tab: 'Agency', title: 'Sua produção em foco.', text: 'Da primeira reunião com o cliente à aprovação do último conteúdo. Organize toda a rotina da sua agência.', journey: ['Cliente', 'Briefing', 'Planejamento', 'Roteiro', 'Gravação', 'Edição', 'Aprovação', 'Entrega'], benefits: ['Gestão de clientes', 'Produção de conteúdo', 'Briefings', 'Roteiros', 'Agenda de gravações', 'Tarefas e prazos', 'Gestão de equipe', 'Chat interno', 'Controle de entregas'], cta: 'Conhecer o Agency', photo: 'reuniao', visual: <Frame light active="Projetos"><Production /></Frame> },
+  studio: { tab: 'Studio', title: 'Cada história merece atenção. Cada detalhe também.', text: 'Um casamento pode ser fechado hoje e acontecer daqui a dois anos. Entre essas duas datas, existem dezenas de detalhes que precisam ser lembrados.', journey: ['Primeiro contato', 'Orçamento', 'Contrato', 'Parcelamentos', 'Pré-wedding', 'Briefing', 'Casamento', 'Pós-produção', 'Entrega'], benefits: ['Gestão de eventos', 'Agenda de ensaios', 'Questionário dos noivos', 'Cronograma do casamento', 'Controle de pagamentos', 'Equipe', 'Tarefas de pós-produção', 'Entregas'], cta: 'Conhecer o Studio', photo: 'casamento', visual: <Frame light active="Projetos"><Production wedding /></Frame> },
+  all: { tab: 'All', title: 'Dois universos. Uma gestão integrada.', text: 'Produza conteúdo para marcas durante a semana. Registre histórias nos finais de semana. Acompanhe tudo em um único lugar.', journey: ['Projeto empresarial', 'Casamento', 'Ensaio fotográfico', 'Gravação', 'Agenda compartilhada', 'Financeiro consolidado'], benefits: ['Tudo do Agency', 'Tudo do Studio', 'Agenda unificada', 'Financeiro consolidado', 'Uma equipe para as duas operações'], cta: 'Conhecer o fokolab completo', photo: 'moda', visual: <Frame light active="Agenda"><Calendar /></Frame> },
+}
+function Solutions({ preferred }: { preferred?: Slug }) {
+  const initial = (): Slug => { const h = location.hash.slice(1); return h === 'agency' || h === 'studio' || h === 'all' ? h : preferred ?? 'agency' }
   const [s, setS] = useState<Slug>(initial)
+  useEffect(() => { if (preferred) setS(preferred) }, [preferred])
   useEffect(() => {
     const on = () => { const h = location.hash.slice(1); if (h === 'agency' || h === 'studio' || h === 'all') setS(h) }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
-  const pick = (v: Slug) => { setS(v); history.replaceState(null, '', '#' + v); track(('select_' + v) as 'select_agency') }
   const sol = SOL[s], plan = PLANS.find((p) => p.slug === s)!
-  const feats = FEATURES.filter((f) => f.modules.includes(s)).slice(0, 10)
   return (
     <section className="white" id="solucoes" aria-labelledby="sol-t">
-      <span id="agency" /><span id="studio" /><span id="all" />
+      <span id="agency" className="anchor" /><span id="studio" className="anchor" /><span id="all" className="anchor" />
       <div className="wrap">
         <p className="eyebrow rv">Soluções</p>
         <h2 className="h2 rv" id="sol-t">Diferentes formas de criar.<br />Um fokolab para cada uma delas.</h2>
-        <p className="lead rv d1">Escolha as ferramentas que fazem sentido para a sua rotina.</p>
-        <div className="seg-lp" role="group" aria-label="Escolha seu tipo de negócio">
-          {(Object.keys(SOL) as Slug[]).map((k) => <button key={k} aria-pressed={s === k} onClick={() => pick(k)}>{SOL[k].tab}</button>)}
+        <div className="seg-lp" role="tablist" aria-label="Soluções">
+          {(Object.keys(SOL) as Slug[]).map((k) => <button key={k} role="tab" aria-selected={s === k} aria-pressed={s === k} onClick={() => { setS(k); history.replaceState(null, '', '#' + k) }}>fokolab {SOL[k].tab}</button>)}
         </div>
         <div className="sol demo-swap" key={s}>
           <div>
             <p className="eyebrow">{plan.name}</p>
             <h3 className="h2" style={{ fontSize: 'clamp(34px, 4.4vw, 58px)' }}>{sol.title}</h3>
-            <blockquote>{sol.lines.map((l) => <p key={l}>{l}</p>)}</blockquote>
-            {sol.after && <p className="lead2">{sol.after}</p>}
-            <ul className="feat">{feats.map((f) => <li key={f.name}>{f.name}{f.status === 'soon' && <Soon />}</li>)}</ul>
-            <div className="cta-row"><Link to={`/cadastro?plano=${s}`} className="btn btn-ink" onClick={() => track('cta_comecar', { origem: 'solucoes', plano: s })}>{sol.cta} <Arrow /></Link></div>
+            <p className="lead2">{sol.text}</p>
+            <Journey steps={sol.journey} light />
+            <ul className="feat">{sol.benefits.map((b) => <li key={b}>{b}</li>)}</ul>
+            <div className="cta-row"><Link to={signupHref(s)} className="btn btn-ink" onClick={() => track('plan_selected', { plano: s, origem: 'solucoes' })}>{sol.cta} <Arrow /></Link></div>
           </div>
-          <div className="visual focus-frame">{sol.visual}<p className="demo-note">Dados fictícios, apenas para demonstração.</p></div>
+          <div className="sol-visual">
+            <Photo k={sol.photo} className="sol-ph" sizes="(max-width: 960px) 100vw, 50vw" />
+            <div className="sol-screen focus-frame">{sol.visual}</div>
+          </div>
         </div>
+        <p className="demo-note">Interfaces com dados fictícios, apenas para demonstração.</p>
       </div>
     </section>
   )
 }
 
-function Money() {
+/* 08 · Financeiro */
+export function Money() {
   const [p, setP] = useState<keyof typeof FIN>('mes')
   const f = FIN[p]
   return (
@@ -246,189 +274,116 @@ function Money() {
           {(Object.keys(FIN) as (keyof typeof FIN)[]).map((k) => <button key={k} role="tab" aria-selected={p === k} onClick={() => setP(k)}>{FIN[k].label}</button>)}
         </div>
         <div className="fin" aria-live="polite">
-          <div><small>Faturamento</small><b>{brl(f.rev)}</b></div>
+          <div><small>Faturamento</small><b>{brl(f.rev)}</b><em>Realizado {brl(f.rev - f.rec)} · previsto {brl(f.rec)}</em></div>
           <div><small>Despesas</small><b>{brl(f.exp)}</b></div>
           <div><small>Resultado</small><b className="pos">{brl(f.rev - f.exp)}</b></div>
-          <div><small>A receber</small><b>{brl(f.rec)}</b></div>
+          <div><small>A receber</small><b>{brl(f.rec)}</b><em className="late">{brl(f.late)} em atraso</em></div>
         </div>
-        <div className="focus-frame demo-swap" key={p} style={{ position: 'relative' }}><Frame active="Financeiro"><Finance period={p} /></Frame></div>
-        <p className="demo-note">Valores fictícios, só para demonstração.</p>
-        <ul className="flist">
-          {['Fluxo de caixa', 'Receitas recorrentes', 'Contas a pagar', 'Contas a receber', 'Parcelamentos', 'Inadimplência', 'Previsão do mês', 'Cobrança por Pix'].map((x) => <li key={x}>{x}</li>)}
-        </ul>
+        <div className="focus-frame demo-swap" key={p}><Frame active="Financeiro"><Finance period={p} /></Frame></div>
+        <p className="demo-note">Valores fictícios, apenas para demonstração.</p>
         <p className="close h3 rv" style={{ marginTop: 64 }}>Mais previsibilidade para planejar.<br /><span className="muted">Mais segurança para crescer.</span></p>
       </div>
     </section>
   )
 }
 
-function TeamSection() {
+/* 09 · Equipe */
+export function TeamSection() {
   return (
     <section className="white" id="equipe" aria-labelledby="eq-t">
       <div className="wrap">
-        <p className="eyebrow rv">Equipe</p>
+        <p className="eyebrow rv">Gestão de equipe</p>
         <h2 className="h2 rv" id="eq-t">Seu negócio precisa funcionar mesmo quando você está criando.</h2>
         <p className="lead rv d1">Enquanto você está em uma gravação, fotografando um casamento ou reunido com um cliente, sua equipe sabe exatamente o que precisa fazer.</p>
-        <div className="team">
-          <div className="focus-frame"><Frame light active="Tarefas"><Team /></Frame></div>
-          <PhoneToday />
+        <div className="team-comp">
+          <Photo k="set" className="team-ph" sizes="(max-width: 960px) 100vw, 60vw" />
+          <div className="team-desk focus-frame"><Frame light active="Tarefas"><Team /></Frame></div>
+          <div className="team-phone"><PhoneToday /></div>
         </div>
+        <p className="h3 rv" style={{ marginTop: 72 }}>Cada pessoa acessa aquilo que precisa para trabalhar.</p>
         <div className="roles">
-          <div><b>Dono</b><span>Vê toda a operação, valores e configurações do estúdio.</span></div>
-          <div><b>Editor</b><span>Acompanha suas tarefas, prazos e as próximas gravações.</span></div>
-          <div><b>Fotógrafo</b><span>Vê os próximos eventos, locais e o cronograma do dia.</span></div>
-          <div><b>Atendimento</b><span>Acompanha projetos, briefings e a agenda com clientes.</span></div>
+          <div className="rv"><b>Editor</b><span>Visualiza suas tarefas e prazos.</span></div>
+          <div className="rv"><b>Fotógrafo</b><span>Acompanha eventos e compromissos.</span></div>
+          <div className="rv"><b>Designer</b><span>Recebe demandas e entregas.</span></div>
+          <div className="rv"><b>Gestor</b><span>Acompanha toda a operação.</span></div>
         </div>
-        <p className="demo-note">Hoje existem dois níveis de acesso: dono e equipe. A equipe não vê orçamentos, valores nem financeiro.</p>
+        <p className="demo-note">Hoje existem dois níveis de acesso: dono e equipe. A equipe não vê orçamentos, valores nem o Financeiro.</p>
       </div>
     </section>
   )
 }
 
-const TOOLS: [string, number, number][] = [['Planilhas', -360, -140], ['Calendários', -120, -170], ['Mensagens', 220, -150], ['Documentos', 380, -40], ['Propostas', -400, 40], ['Contratos', 320, 120], ['Tarefas', -220, 150], ['Anotações', 60, 175], ['Financeiro', -40, -40]]
-function Converge() {
+/* 10 · Jornada de trabalho */
+const WORK: [string, string][] = [['Primeiro contato', 'CRM'], ['Orçamento', 'Aprovação online'], ['Contrato', 'Parcelas'], ['Projeto', 'Etapas'], ['Briefing', 'Por projeto'], ['Roteiro ou cronograma', 'Por tipo'], ['Gravação', 'Agenda'], ['Edição', 'Fila'], ['Aprovação', 'Link do cliente'], ['Entrega', 'Arquivos'], ['Cobrança', 'Pix']]
+function WorkJourney() {
   return (
-    <section className="dark" id="funcionalidades" aria-labelledby="conv-t">
-      <div className="wrap" style={{ textAlign: 'center' }}>
-        <h2 className="h2 rv" id="conv-t" style={{ maxWidth: 900, marginInline: 'auto' }}>Quantas ferramentas você precisa abrir para começar o dia?</h2>
-        <div className="conv" aria-hidden="true">
-          {TOOLS.map(([t, x, y]) => <span key={t} className="tool" style={{ ['--x' as string]: `min(${x}px, ${x / 4.4}vw)`, ['--y' as string]: y + 'px' }}>{t}</span>)}
-          <div className="core">foko<b>lab</b>.</div>
-        </div>
-        <p className="h3 rv">Menos ferramentas espalhadas.<br /><span className="muted">Mais controle sobre o seu negócio.</span></p>
-        <ul className="flist" style={{ textAlign: 'left', marginTop: 72 }}>
-          {FEATURES.map((f) => <li key={f.name}>{f.name} {f.status === 'soon' && <Soon />}</li>)}
-        </ul>
-      </div>
-    </section>
-  )
-}
-
-function Pricing() {
-  const ref = useRef<HTMLElement>(null)
-  useEffect(() => {
-    const el = ref.current; if (!el) return
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { track('view_planos'); io.disconnect() } }, { threshold: 0.3 })
-    io.observe(el); return () => io.disconnect()
-  }, [])
-  const has = (slug: Slug, f: (typeof FEATURES)[number]) => f.modules.includes(slug)
-  return (
-    <section id="planos" ref={ref} aria-labelledby="pl-t">
+    <section className="dark work" aria-labelledby="work-t">
       <div className="wrap">
-        <p className="eyebrow rv">Planos</p>
-        <h2 className="h2 rv" id="pl-t">Pague pelo que você precisa.</h2>
-        <p className="lead rv d1">Seu negócio pode crescer. Seu plano acompanha.</p>
-        {ANNUAL && <div />}
-        <div className="plans">
-          {PLANS.map((p) => (
-            <div key={p.slug} className={'plan rv' + (p.highlight ? ' hl' : '')}>
-              <div className="tag">{p.highlight ? 'Agency e Studio juntos' : '\u00a0'}</div>
-              <h3>{p.name}</h3>
-              <p className="aud">{p.audience}</p>
-              <div className="price">{p.monthlyCents != null ? <>{reais(p.monthlyCents)}<small className="per"> /mês</small></> : <small>Consultar condições</small>}</div>
-              <p className="aud" style={{ margin: 0 }}>{p.desc}</p>
-              <ul>{p.includes.map((i) => <li key={i}>{i}</li>)}</ul>
-              <Link to={`/cadastro?plano=${p.slug}`} className={'btn ' + (p.highlight ? 'btn-primary' : 'btn-ink')} onClick={() => track('cta_comecar', { origem: 'planos', plano: p.slug })}>Começar com o {p.short} <Arrow /></Link>
-            </div>
-          ))}
-        </div>
-        <p className="demo-note" style={{ fontSize: 14 }}>{SEAT.label}: {reais(SEAT.priceCents)}/mês por pessoa, até {SEAT.max} acessos. Você pode trocar de plano depois, nas Configurações.</p>
-        <details className="compare">
-          <summary>Comparar planos em detalhe</summary>
-          <div className="cmp-wrap">
-            <table className="cmp">
-              <thead><tr><th scope="col">Recurso</th>{PLANS.map((p) => <th scope="col" key={p.slug}>{p.short}</th>)}</tr></thead>
-              <tbody>{FEATURES.map((f) => (
-                <tr key={f.name}><td>{f.name} {f.status === 'soon' && <Soon />}</td>
-                  {PLANS.map((p) => <td key={p.slug} className={has(p.slug, f) ? 'y' : 'n'}>{has(p.slug, f) ? '●' : '—'}<span className="sr-only" style={{ position: 'absolute', left: -9999 }}>{has(p.slug, f) ? 'Incluído' : 'Não incluído'}</span></td>)}
-                </tr>
-              ))}</tbody>
-            </table>
-          </div>
-        </details>
+        <p className="eyebrow rv">Jornada de trabalho</p>
+        <h2 className="h2 rv" id="work-t">Do primeiro orçamento<br />à última entrega.</h2>
+        <p className="lead rv d1">Cada etapa do seu trabalho tem um lugar no fokolab. E uma leva à próxima.</p>
+        <ol className="work-line">
+          {WORK.map(([t, m], i) => <li key={t} className="rv" style={{ transitionDelay: `${i * 0.04}s` }}><span>{String(i + 1).padStart(2, '0')}</span><b>{t}</b><em>{m}</em></li>)}
+        </ol>
       </div>
     </section>
   )
 }
 
-const FAQ: [string, string][] = [
-  ['Para quem é o fokolab?', 'Para quem vive de criar: agências, produtoras, social medias, filmmakers, videomakers, fotógrafos e estúdios de casamento, de quem trabalha sozinho a equipes pequenas.'],
-  ['Posso contratar apenas um módulo?', 'Sim. O Agency atende agências, produtoras e produção de conteúdo. O Studio atende fotografia, ensaios, eventos e casamentos. Você escolhe só o que precisa.'],
-  ['Qual a diferença entre Agency e Studio?', 'Os dois têm agenda, projetos, tarefas e equipe. No Agency, cada projeto tem roteiros por vídeo. No Studio, os projetos de casamento têm o questionário dos noivos e o cronograma do dia.'],
-  ['Posso contratar os dois módulos?', 'Sim. O fokolab All junta Agency e Studio na mesma conta, com uma agenda e uma equipe só.'],
-  ['Funciona para quem trabalha sozinho?', 'Sim. Você pode usar sozinho e adicionar pessoas da equipe quando precisar.'],
-  ['Posso adicionar minha equipe?', `Sim. O dono cadastra cada pessoa com e-mail e senha inicial. Cada acesso extra custa ${reais(SEAT.priceCents)}/mês, até ${SEAT.max} pessoas. A equipe não vê orçamentos, valores nem financeiro.`],
-  ['Consigo acessar pelo celular?', 'Sim. O fokolab funciona no navegador do celular e do computador. No iPhone e no Mac você pode adicioná-lo à tela de início ou ao Dock e usar como um app.'],
-  ['Posso mudar de plano depois?', 'Sim. O dono troca de plano a qualquer momento em Configurações.'],
-  ['Como funciona a gestão financeira?', 'O Financeiro reúne o que você recebeu, o que tem a receber, despesas e o resultado do mês. Cada cobrança gera um link com QR Code Pix para o cliente pagar direto na sua conta. Só o dono do estúdio vê essa área.'],
-]
-function Faq() {
+/* 11 · História */
+function Story() {
   return (
-    <section className="white" id="duvidas" aria-labelledby="faq-t">
-      <div className="wrap">
-        <h2 className="h2 rv" id="faq-t">Ainda tem dúvidas?</h2>
-        <div className="faq">{FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    <section className="story" aria-labelledby="story-t">
+      <Photo k="videomaker" className="story-ph" />
+      <div className="wrap story-copy">
+        <p className="eyebrow rv">Nossa história</p>
+        <h2 className="h2 rv" id="story-t">{BRAND.concept}</h2>
+        <div className="story-text rv d1">
+          <p>O fokolab nasceu dentro de uma agência, entre gravações, reuniões, prazos apertados e dezenas de projetos acontecendo ao mesmo tempo.</p>
+          <p>Conhecemos a dificuldade de organizar clientes, acompanhar entregas, administrar uma equipe e ainda encontrar tempo para fazer aquilo que nos trouxe até aqui.</p>
+          <p className="big">Criar.</p>
+          <p>Foi dessa experiência que nasceu o fokolab. Uma plataforma pensada para a realidade de quem transforma criatividade em negócio.</p>
+        </div>
       </div>
     </section>
-  )
-}
-
-function Manifesto() {
-  return (
-    <section className="dark manifesto" aria-labelledby="man-t">
-      <div className="ring" aria-hidden="true" />
-      <div className="wrap" style={{ position: 'relative' }}>
-        <div className="poem rv">
-          <p>Você começou porque amava criar.</p>
-          <p className="lines">Fotografar.<br />Filmar.<br />Desenhar.<br />Contar histórias.</p>
-          <p>Com o tempo, vieram os contratos, as cobranças, os prazos, as planilhas e as responsabilidades.</p>
-          <p>E aquilo que você mais amava fazer começou a disputar espaço com tudo o que precisava resolver.</p>
-          <p className="lines">Criamos o fokolab para devolver esse espaço a você.</p>
-        </div>
-        <h2 className="h1 rv" id="man-t" style={{ marginTop: 56 }}>Volte a focar<br />no que você <span className="accent">ama.</span></h2>
-        <div className="cta-row rv"><a href="#planos" className="btn btn-primary" onClick={() => track('cta_comecar', { origem: 'manifesto' })}>Começar agora <Arrow /></a></div>
-      </div>
-    </section>
-  )
-}
-
-function Footer() {
-  return (
-    <footer className="lp-foot">
-      <div className="wrap">
-        <p className="big" aria-label="fokolab">foko<b>lab</b>.</p>
-        <p className="muted" style={{ fontSize: 19, marginTop: 16, color: '#a1a1a6' }}>{BRAND.tagline}</p>
-        <div className="cols">
-          <div><p style={{ margin: 0, color: '#a1a1a6', maxWidth: 280 }}>{BRAND.signature}</p></div>
-          <div><h4>Produto</h4><ul><li><a href="#visao">Visão geral</a></li><li><a href="#funcionalidades">Funcionalidades</a></li><li><a href="#planos">Planos</a></li></ul></div>
-          <div><h4>Soluções</h4><ul>{PLANS.map((p) => <li key={p.slug}><a href={'#' + p.slug}>{p.short}</a></li>)}</ul></div>
-          <div><h4>Acesso</h4><ul><li><Link to="/login">Entrar</Link></li><li><Link to="/cadastro">Criar conta</Link></li></ul></div>
-        </div>
-        <p className="fine">© {new Date().getFullYear()} fokolab</p>
-      </div>
-    </footer>
   )
 }
 
 export default function Landing() {
-  useLanding()
+  const [pick, setPickState] = useState<string | null>(() => (typeof window === 'undefined' ? null : savedPick()))
+  const seg = pickSegment(pick)
+  const setPick = (id: string | null) => {
+    setPickState(id); savePick(id)
+    if (id) track('segment_selected', { segmento: id })
+  }
+  useSeo({ title: 'Fokolab — Gestão para agências, fotógrafos e estúdios', description: 'Seu negócio em foco. A plataforma de gestão para quem vive de criar: clientes, projetos, produção, equipe e financeiro em um só lugar.', path: '/' })
+  useEffect(() => { captureCampaign(); track('landing_view', { pagina: 'home' }) }, [])
+  useReveal([pick])
   return (
-    <div className="lp">
-      <a href="#visao" className="btn btn-primary btn-sm" style={{ position: 'absolute', left: -9999 }} onFocus={(e) => (e.currentTarget.style.left = '12px')} onBlur={(e) => (e.currentTarget.style.left = '-9999px')}>Pular para o conteúdo</a>
-      <Header />
-      <main>
-        <Hero />
-        <Pain />
-        <Vision />
-        <Solutions />
-        <Money />
-        <TeamSection />
-        <Converge />
-        <Pricing />
-        <Faq />
-        <Manifesto />
-      </main>
-      <Footer />
-    </div>
+    <DemoProvider>
+      <div className="lp">
+        <a href="#para-voce" className="skip">Pular para o conteúdo</a>
+        <Header home />
+        <main>
+          <Hero seg={seg} />
+          <Identify pick={pick} setPick={setPick} />
+          <Pain />
+          <Vision />
+          <DemoSection />
+          <Solutions preferred={seg?.plan} />
+          <Money />
+          <TeamSection />
+          <WorkJourney />
+          <Story />
+          <Pricing recommended={seg?.plan} />
+          <Security />
+          <Faq extra={seg?.faq} />
+          <Manifesto />
+          <div className="m-cta-space" aria-hidden="true" />
+        </main>
+        <Footer home />
+        <MobileCta href={seg ? signupHref(seg.plan, 0, seg.slug || 'tudo') : '#planos'} />
+      </div>
+    </DemoProvider>
   )
 }
