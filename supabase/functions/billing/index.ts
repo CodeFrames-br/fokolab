@@ -28,7 +28,7 @@ const SITE = Deno.env.get('PUBLIC_SITE_URL') ?? 'https://fokolab.com.br'
 // Plano único: tudo incluído. Mensal ou anual; acessos de equipe cobrados à parte.
 const PLAN_ID = 'completo'
 const MONTHLY_CENTS = 8990
-const ANNUAL_CENTS = 80000
+const ANNUAL_CENTS = 79990
 const SEAT_CENTS = 1990
 const SEAT_MAX = 2
 const BILLING_TYPES = ['CREDIT_CARD', 'PIX', 'BOLETO', 'UNDEFINED']

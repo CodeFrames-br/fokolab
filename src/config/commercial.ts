@@ -22,7 +22,7 @@ export const PLAN = {
   audience: 'Tudo o que o seu negócio criativo precisa.',
   desc: 'Comercial, produção, conteúdo, equipe e financeiro em um único ambiente, para quem cria conteúdo ou registra histórias.',
   monthlyCents: 8990,
-  annualCents: 80000,
+  annualCents: 79990,
   includes: ['CRM, clientes, orçamentos e contratos', 'Projetos com briefing, roteiro ou cronograma', 'Calendário de conteúdo', 'Agenda de gravações, ensaios e eventos', 'Fila de edição, aprovação e entregas', 'Financeiro com cobrança Pix', 'Relatórios do negócio', 'Tarefas e chat da equipe'],
 }
 export const PERIOD_LABEL: Record<Period, string> = { mensal: 'Mensal', anual: 'Anual' }
