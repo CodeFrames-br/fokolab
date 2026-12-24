@@ -251,9 +251,8 @@ export function Pricing({ recommended, headline = 'Pague pelo que você precisa.
               <h3>{p.name}</h3>
               <p className="aud">{p.audience}</p>
               <div className="price">{reais(p.monthlyCents ?? 0)}<small className="per"> /mês</small></div>
-              {p.highlight
-                ? <p className="aud strong">Por apenas {reais(ALL_DIFF)} a mais, tenha acesso aos dois módulos. Economize {reais(ALL_SAVING)} por mês em relação à contratação separada.</p>
-                : <p className="aud" style={{ margin: 0 }}>{p.desc}</p>}
+              <p className="aud" style={{ margin: 0 }}>{p.desc}</p>
+              {p.highlight && <p className="aud strong">Por {reais(ALL_DIFF)} a mais que um módulo, você tem os dois. Economize {reais(ALL_SAVING)} por mês em relação à contratação separada.</p>}
               <ul>{p.includes.map((i) => <li key={i}>{i}</li>)}</ul>
               <Link to={signupHref(p.slug)} className={'btn ' + (p.highlight ? 'btn-primary' : 'btn-ink')} onClick={() => track('plan_selected', { plano: p.slug, origem: 'planos' })}>Começar com o {p.short} <Arrow /></Link>
               {recommended === p.slug && p.highlight && <span className="rec-note">Também é o recomendado para você.</span>}
@@ -291,7 +290,7 @@ export function Pricing({ recommended, headline = 'Pague pelo que você precisa.
 }
 
 export function Simulator({ initial }: { initial?: Slug }) {
-  const [plan, setPlan] = useState<Slug>(initial ?? 'all')
+  const [plan, setPlan] = useState<Slug>(initial ?? 'one')
   const [extras, setExtras] = useState(0)
   useEffect(() => { if (initial) setPlan(initial) }, [initial])
   const p = PLANS.find((x) => x.slug === plan)!

@@ -53,9 +53,9 @@ function Login() {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const SUMMARY: Record<Slug, string[]> = {
-  agency: ['Clientes, CRM e orçamentos', 'Projetos, briefings e roteiros', 'Agenda de gravações', 'Fila de edição e aprovação', 'Tarefas e equipe', 'Financeiro com Pix'],
+  creative: ['Clientes, CRM e orçamentos', 'Projetos, briefings e roteiros', 'Agenda de gravações', 'Fila de edição e aprovação', 'Tarefas e equipe', 'Financeiro com Pix'],
   studio: ['Gestão de ensaios e eventos', 'Questionário dos noivos', 'Cronograma do casamento', 'Agenda', 'Tarefas e equipe', 'Financeiro com Pix'],
-  all: ['Tudo do Agency', 'Tudo do Studio', 'Agenda unificada', 'Financeiro consolidado', 'Uma equipe para as duas operações'],
+  one: ['Tudo do Creative', 'Tudo do Studio', 'Agenda unificada', 'Financeiro consolidado', 'Uma equipe para as duas operações'],
 }
 
 function Signup() {

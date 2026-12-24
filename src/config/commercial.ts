@@ -4,7 +4,7 @@
 // Preços em centavos. Altere aqui e todo o produto acompanha.
 
 export type PlanId = 'conteudo' | 'casamento' | 'completo' // ids internos (banco)
-export type Slug = 'agency' | 'studio' | 'all' // ids públicos (URL, campanhas)
+export type Slug = 'creative' | 'studio' | 'one' // ids públicos (URL, campanhas)
 
 export const BRAND = {
   name: 'fokolab',
@@ -19,28 +19,28 @@ export const PLANS: {
   monthlyCents: number | null; highlight?: boolean; includes: string[]
 }[] = [
   {
-    id: 'conteudo', slug: 'agency', name: 'fokolab Agency', short: 'Agency',
-    audience: 'Para agências, produtoras e social media.',
-    desc: 'Gestão de agências e produção de conteúdo.',
-    signupTitle: 'Crie sua agência.',
-    monthlyCents: 14900,
+    id: 'conteudo', slug: 'creative', name: 'fokolab Creative', short: 'Creative',
+    audience: 'Para quem vive de criar conteúdo.',
+    desc: 'Agências, produtoras, designers, social medias, videomakers e freelancers.',
+    signupTitle: 'Crie seu espaço criativo.',
+    monthlyCents: 6990,
     includes: ['Clientes, CRM e orçamentos', 'Projetos com briefing e roteiros', 'Agenda de gravações', 'Fila de edição e aprovação', 'Financeiro com cobrança Pix', 'Tarefas, equipe e chat'],
   },
   {
     id: 'casamento', slug: 'studio', name: 'fokolab Studio', short: 'Studio',
-    audience: 'Para fotógrafos, estúdios e casamentos.',
-    desc: 'Gestão de fotografia, ensaios e casamentos.',
+    audience: 'Para quem vive de registrar histórias.',
+    desc: 'Fotógrafos, filmmakers de casamento, estúdios fotográficos e profissionais de eventos.',
     signupTitle: 'Crie seu estúdio.',
-    monthlyCents: 14900,
+    monthlyCents: 6990,
     includes: ['Clientes, CRM e orçamentos', 'Contratos com parcelas', 'Questionário dos noivos', 'Cronograma do casamento', 'Agenda de ensaios e eventos', 'Financeiro, tarefas e equipe'],
   },
   {
-    id: 'completo', slug: 'all', name: 'fokolab All', short: 'All',
-    audience: 'Para quem faz os dois.',
-    desc: 'As duas operações em uma única plataforma.',
+    id: 'completo', slug: 'one', name: 'fokolab One', short: 'One',
+    audience: 'Tudo o que seu negócio criativo precisa.',
+    desc: 'Todos os recursos do Creative e do Studio em um único ambiente, com gestão integrada.',
     signupTitle: 'Crie seu espaço de trabalho.',
-    monthlyCents: 17900, highlight: true,
-    includes: ['Tudo do Agency', 'Tudo do Studio', 'Agenda unificada', 'Financeiro consolidado', 'Uma equipe para as duas operações'],
+    monthlyCents: 11990, highlight: true,
+    includes: ['Tudo do Creative', 'Tudo do Studio', 'Agenda unificada', 'Financeiro consolidado', 'Uma equipe para as duas operações'],
   },
 ]
 
@@ -54,23 +54,25 @@ export const ANNUAL: Record<PlanId, number> | null = null
 // Período de teste: não existe configuração real. Mantenha null até existir.
 export const TRIAL_DAYS: number | null = null
 
-export const planBySlug = (s?: string | null) => PLANS.find((p) => p.slug === s)
+// Nomes antigos continuam valendo em links e campanhas já publicados.
+const LEGACY_SLUG: Record<string, Slug> = { agency: 'creative', all: 'one' }
+export const planBySlug = (s?: string | null) => PLANS.find((p) => p.slug === (s && LEGACY_SLUG[s] ? LEGACY_SLUG[s] : s))
 export const planById = (id?: string | null) => PLANS.find((p) => p.id === id)
 export const clampExtras = (n: unknown) => Math.max(0, Math.min(SEAT.max, Math.floor(Number(n) || 0)))
 export const monthlyTotal = (slug: Slug, extras: number) => (planBySlug(slug)?.monthlyCents ?? 0) + clampExtras(extras) * SEAT.priceCents
-export const reais = (c: number) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 0, maximumFractionDigits: 2 })
+export const reais = (c: number) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 })
 
-const pAgency = planBySlug('agency')!.monthlyCents!, pStudio = planBySlug('studio')!.monthlyCents!, pAll = planBySlug('all')!.monthlyCents!
-export const ALL_DIFF = pAll - Math.max(pAgency, pStudio) // R$ 30
-export const ALL_SAVING = pAgency + pStudio - pAll // R$ 119
+const pCreative = planBySlug('creative')!.monthlyCents!, pStudio = planBySlug('studio')!.monthlyCents!, pOne = planBySlug('one')!.monthlyCents!
+export const ALL_DIFF = pOne - Math.max(pCreative, pStudio) // R$ 50
+export const ALL_SAVING = pCreative + pStudio - pOne // R$ 19,90
 
 // O que existe hoje no produto, por plano. 'soon' aparece como "Em breve"; 'no' como "Não incluído".
 export type Avail = 'yes' | 'no' | 'soon'
 export const FEATURE_GROUPS = ['Gestão', 'Comercial', 'Produção', 'Fotografia e eventos', 'Financeiro', 'Equipe', 'Recursos adicionais'] as const
 type F = { name: string; group: (typeof FEATURE_GROUPS)[number]; plans: Record<Slug, Avail> }
-const all = { agency: 'yes', studio: 'yes', all: 'yes' } as const
-const agencyOnly = { agency: 'yes', studio: 'no', all: 'yes' } as const
-const studioOnly = { agency: 'no', studio: 'yes', all: 'yes' } as const
+const all = { creative: 'yes', studio: 'yes', one: 'yes' } as const
+const agencyOnly = { creative: 'yes', studio: 'no', one: 'yes' } as const
+const studioOnly = { creative: 'no', studio: 'yes', one: 'yes' } as const
 export const FEATURES: F[] = [
   { group: 'Gestão', name: 'Meu dia com tarefas e agenda de hoje', plans: all },
   { group: 'Gestão', name: 'Agenda com cores por tipo de compromisso', plans: all },
@@ -89,7 +91,7 @@ export const FEATURES: F[] = [
   { group: 'Fotografia e eventos', name: 'Questionário dos noivos', plans: studioOnly },
   { group: 'Fotografia e eventos', name: 'Cronograma do dia do casamento', plans: studioOnly },
   { group: 'Fotografia e eventos', name: 'Aviso de data de evento já vendida', plans: all },
-  { group: 'Fotografia e eventos', name: 'Galeria de fotos com seleção pelo cliente', plans: { agency: 'no', studio: 'soon', all: 'soon' } },
+  { group: 'Fotografia e eventos', name: 'Galeria de fotos com seleção pelo cliente', plans: { creative: 'no', studio: 'soon', one: 'soon' } },
   { group: 'Financeiro', name: 'Recebido, a receber e despesas', plans: all },
   { group: 'Financeiro', name: 'Resultado e previsão do mês', plans: all },
   { group: 'Financeiro', name: 'Cobrança com QR Code Pix', plans: all },
@@ -106,8 +108,8 @@ export const featuresFor = (slug: Slug) => FEATURES.filter((f) => f.plans[slug] 
 // a pergunta NÃO é publicada até ganhar uma resposta real.
 export const FAQ: { q: string; a: string; pending?: true }[] = [
   { q: 'Para quem é o fokolab?', a: 'Para quem vive de criar: agências, mini agências, social media, produtoras, videomakers, fotógrafos, estúdios e profissionais de casamento. Serve tanto para quem trabalha sozinho quanto para equipes pequenas.' },
-  { q: 'Qual a diferença entre Agency e Studio?', a: 'Os dois têm clientes, CRM, orçamentos, contratos, agenda, projetos, financeiro e equipe. O Agency tem roteiros por vídeo, fila de edição e aprovação de vídeos pelo cliente. O Studio tem o questionário dos noivos e o cronograma do dia do casamento.' },
-  { q: 'Posso contratar os dois módulos?', a: `Sim. O fokolab All junta Agency e Studio na mesma conta, com uma agenda, um financeiro e uma equipe. Custa ${reais(ALL_DIFF)} a mais que um módulo sozinho.` },
+  { q: 'Qual a diferença entre Creative e Studio?', a: 'Os dois têm clientes, CRM, orçamentos, contratos, agenda, projetos, financeiro e equipe. O Creative tem roteiros por vídeo, fila de edição e aprovação de vídeos pelo cliente. O Studio tem o questionário dos noivos e o cronograma do dia do casamento.' },
+  { q: 'Posso contratar os dois módulos?', a: `Sim. O fokolab One junta Creative e Studio na mesma conta, com uma agenda, um financeiro e uma equipe. Custa ${reais(ALL_DIFF)} a mais que um módulo sozinho.` },
   { q: 'Funciona para quem trabalha sozinho?', a: 'Sim. Você usa sozinho e adiciona pessoas da equipe só quando precisar.' },
   { q: 'Posso adicionar colaboradores?', a: `Sim. O dono cria o acesso de cada pessoa com e-mail e senha inicial, até ${SEAT.max} acessos adicionais.` },
   { q: 'Quanto custa cada acesso adicional?', a: `${reais(SEAT.priceCents)} por mês por pessoa. O acesso do dono já está incluído no plano.` },

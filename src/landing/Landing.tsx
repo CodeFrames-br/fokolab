@@ -217,23 +217,23 @@ function DemoSection() {
 
 /* 07 · Soluções */
 const SOL: Record<Slug, { tab: string; title: string; text: string; journey: string[]; benefits: string[]; cta: string; photo: 'reuniao' | 'casamento' | 'moda'; visual: JSX.Element }> = {
-  agency: { tab: 'Agency', title: 'Sua produção em foco.', text: 'Da primeira reunião com o cliente à aprovação do último conteúdo. Organize toda a rotina da sua agência.', journey: ['Cliente', 'Briefing', 'Planejamento', 'Roteiro', 'Gravação', 'Edição', 'Aprovação', 'Entrega'], benefits: ['Gestão de clientes', 'Produção de conteúdo', 'Briefings', 'Roteiros', 'Agenda de gravações', 'Tarefas e prazos', 'Gestão de equipe', 'Chat interno', 'Controle de entregas'], cta: 'Conhecer o Agency', photo: 'reuniao', visual: <Frame light active="Projetos"><Production /></Frame> },
+  creative: { tab: 'Creative', title: 'Sua produção em foco.', text: 'Da primeira reunião com o cliente à aprovação do último conteúdo. Organize toda a rotina da sua agência.', journey: ['Cliente', 'Briefing', 'Planejamento', 'Roteiro', 'Gravação', 'Edição', 'Aprovação', 'Entrega'], benefits: ['Gestão de clientes', 'Produção de conteúdo', 'Briefings', 'Roteiros', 'Agenda de gravações', 'Tarefas e prazos', 'Gestão de equipe', 'Chat interno', 'Controle de entregas'], cta: 'Conhecer o Creative', photo: 'reuniao', visual: <Frame light active="Projetos"><Production /></Frame> },
   studio: { tab: 'Studio', title: 'Cada história merece atenção. Cada detalhe também.', text: 'Um casamento pode ser fechado hoje e acontecer daqui a dois anos. Entre essas duas datas, existem dezenas de detalhes que precisam ser lembrados.', journey: ['Primeiro contato', 'Orçamento', 'Contrato', 'Parcelamentos', 'Pré-wedding', 'Briefing', 'Casamento', 'Pós-produção', 'Entrega'], benefits: ['Gestão de eventos', 'Agenda de ensaios', 'Questionário dos noivos', 'Cronograma do casamento', 'Controle de pagamentos', 'Equipe', 'Tarefas de pós-produção', 'Entregas'], cta: 'Conhecer o Studio', photo: 'casamento', visual: <Frame light active="Projetos"><Production wedding /></Frame> },
-  all: { tab: 'All', title: 'Dois universos. Uma gestão integrada.', text: 'Produza conteúdo para marcas durante a semana. Registre histórias nos finais de semana. Acompanhe tudo em um único lugar.', journey: ['Projeto empresarial', 'Casamento', 'Ensaio fotográfico', 'Gravação', 'Agenda compartilhada', 'Financeiro consolidado'], benefits: ['Tudo do Agency', 'Tudo do Studio', 'Agenda unificada', 'Financeiro consolidado', 'Uma equipe para as duas operações'], cta: 'Conhecer o fokolab completo', photo: 'moda', visual: <Frame light active="Agenda"><Calendar /></Frame> },
+  one: { tab: 'One', title: 'Dois universos. Uma gestão integrada.', text: 'Produza conteúdo para marcas durante a semana. Registre histórias nos finais de semana. Acompanhe tudo em um único lugar.', journey: ['Projeto empresarial', 'Casamento', 'Ensaio fotográfico', 'Gravação', 'Agenda compartilhada', 'Financeiro consolidado'], benefits: ['Tudo do Creative', 'Tudo do Studio', 'Agenda unificada', 'Financeiro consolidado', 'Uma equipe para as duas operações'], cta: 'Conhecer o fokolab completo', photo: 'moda', visual: <Frame light active="Agenda"><Calendar /></Frame> },
 }
 function Solutions({ preferred }: { preferred?: Slug }) {
-  const initial = (): Slug => { const h = location.hash.slice(1); return h === 'agency' || h === 'studio' || h === 'all' ? h : preferred ?? 'agency' }
+  const initial = (): Slug => { const h = location.hash.slice(1); return h === 'creative' || h === 'studio' || h === 'one' ? h : h === 'agency' ? 'creative' : h === 'all' ? 'one' : preferred ?? 'creative' }
   const [s, setS] = useState<Slug>(initial)
   useEffect(() => { if (preferred) setS(preferred) }, [preferred])
   useEffect(() => {
-    const on = () => { const h = location.hash.slice(1); if (h === 'agency' || h === 'studio' || h === 'all') setS(h) }
+    const on = () => { const h = location.hash.slice(1); if (h === 'creative' || h === 'studio' || h === 'one') setS(h); else if (h === 'agency') setS('creative'); else if (h === 'all') setS('one') }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
   const sol = SOL[s], plan = PLANS.find((p) => p.slug === s)!
   return (
     <section className="white" id="solucoes" aria-labelledby="sol-t">
-      <span id="agency" className="anchor" /><span id="studio" className="anchor" /><span id="all" className="anchor" />
+      <span id="creative" className="anchor" /><span id="studio" className="anchor" /><span id="one" className="anchor" /><span id="agency" className="anchor" /><span id="all" className="anchor" />
       <div className="wrap">
         <p className="eyebrow rv">Soluções</p>
         <h2 className="h2 rv" id="sol-t">Diferentes formas de criar.<br />Um fokolab para cada uma delas.</h2>

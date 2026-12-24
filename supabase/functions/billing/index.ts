@@ -24,8 +24,8 @@ const ENABLED = Deno.env.get('BILLING_ENABLED') === 'true'
 const SITE = Deno.env.get('PUBLIC_SITE_URL') ?? 'https://fokolab.com.br'
 
 // Espelho de src/config/commercial.ts. Altere os dois juntos.
-const PRICES: Record<string, number> = { conteudo: 14900, casamento: 14900, completo: 17900 }
-const NAMES: Record<string, string> = { conteudo: 'fokolab Agency', casamento: 'fokolab Studio', completo: 'fokolab All' }
+const PRICES: Record<string, number> = { conteudo: 6990, casamento: 6990, completo: 11990 }
+const NAMES: Record<string, string> = { conteudo: 'fokolab Creative', casamento: 'fokolab Studio', completo: 'fokolab One' }
 const SEAT_CENTS = 2900
 const SEAT_MAX = 2
 const BILLING_TYPES = ['CREDIT_CARD', 'PIX', 'BOLETO', 'UNDEFINED']
