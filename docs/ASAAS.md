@@ -1,7 +1,7 @@
 # Cobrança recorrente com Asaas — preparação
 
-**Status:** preparada, **não ativada**. Nenhuma cobrança real é criada, nenhuma tabela foi aplicada
-no banco e a função `billing` não foi publicada. O fluxo comercial atual (cadastro direto) continua igual.
+**Status (24/12/2026):** tabelas de cobrança aplicadas e função `billing` publicada, mas **inativa**: ela só cria cobranças
+depois que os segredos abaixo forem cadastrados. Fluxo: teste grátis de 3 dias → tela de assinatura (/app/assinatura) → página de pagamento do Asaas → webhook libera o acesso.
 
 ## Fluxo previsto
 Escolha do plano → Cadastro → Pagamento (página segura do Asaas) → Confirmação (webhook) →
@@ -24,7 +24,7 @@ Assinatura ativa → Acesso liberado (`organizations.access_status = 'active'`) 
 | `PUBLIC_SITE_URL` | `https://fokolab.com.br` | origem permitida (CORS) |
 
 ## Regras implementadas
-- Valor calculado **sempre no servidor** (`PRICES`, `SEAT_CENTS`, `SEAT_MAX` — espelho de `src/config/commercial.ts`; alterar os dois juntos).
+- Valor calculado **sempre no servidor** (`MONTHLY_CENTS`, `ANNUAL_CENTS`, `SEAT_CENTS`, `SEAT_MAX` — espelho de `src/config/commercial.ts`; alterar os dois juntos). Plano único, ciclo `MONTHLY` ou `YEARLY`.
 - Cartão pago na **página segura do Asaas** (`invoiceUrl`): nenhum dado de cartão ou CVV passa pelo fokolab.
 - Webhook autenticado pelo token, comparação em tempo constante, e **idempotente** (`billing_events.id` = id do evento).
 - Status de pagamento (assinatura/cobranças) **separado** do status de acesso à plataforma.

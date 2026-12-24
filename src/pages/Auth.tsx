@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { PLANS, SEAT, clampExtras, monthlyTotal, planBySlug, reais, type Slug } from '../config/commercial'
+import { ANNUAL_PER_MONTH, ANNUAL_SAVING, PLAN, SEAT, TRIAL_DAYS, clampExtras, parsePeriod, periodTotal, reais, type Period } from '../config/commercial'
 import { segmentBySlug } from '../config/segments'
 import { track } from '../lib/track'
 import { supabase, teamAuth } from '../lib/supabase'
@@ -52,25 +52,17 @@ function Login() {
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-const SUMMARY: Record<Slug, string[]> = {
-  agency: ['Clientes, CRM e orçamentos', 'Projetos, briefings e roteiros', 'Agenda de gravações', 'Fila de edição e aprovação', 'Tarefas e equipe', 'Financeiro com Pix'],
-  studio: ['Gestão de ensaios e eventos', 'Questionário dos noivos', 'Cronograma do casamento', 'Agenda', 'Tarefas e equipe', 'Financeiro com Pix'],
-  all: ['Tudo do Agency', 'Tudo do Studio', 'Agenda unificada', 'Financeiro consolidado', 'Uma equipe para as duas operações'],
-}
-
 function Signup() {
   const [sp] = useSearchParams()
-  const initialPlan = planBySlug(sp.get('plano'))?.slug ?? null
   const segment = segmentBySlug(sp.get('segmento'))?.slug ?? (sp.get('segmento') === 'tudo' ? 'tudo' : null)
-  const [plan, setPlan] = useState<Slug | null>(initialPlan)
-  const [choosing, setChoosing] = useState(!initialPlan)
+  const [period, setPeriod] = useState<Period>(parsePeriod(sp.get('periodo')))
   const [extras, setExtras] = useState(clampExtras(sp.get('extras')))
   const [f, setF] = useState({ studio: '', name: '', email: '', password: '' })
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  useEffect(() => { document.title = 'Criar conta — fokolab'; captureCampaign(); track('signup_started', { plano: initialPlan, segmento: segment }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { document.title = 'Criar conta — fokolab'; captureCampaign(); track('signup_started', { periodo: period, segmento: segment }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const errors = useMemo(() => ({
     studio: f.studio.trim().length < 2 ? 'Digite o nome da empresa ou do estúdio.' : '',
@@ -81,18 +73,17 @@ function Signup() {
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
   const blur = (k: string) => () => setTouched((t) => ({ ...t, [k]: true }))
   const show_ = (k: keyof typeof errors) => (touched[k] || (k !== 'password' && f[k].length > 3)) && errors[k]
-  const p = plan ? planBySlug(plan)! : null
+  const per = period === 'anual' ? '/ano' : '/mês'
 
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setErr('')
     setTouched({ studio: true, name: true, email: true, password: true })
-    if (!plan) { setChoosing(true); setErr('Escolha um plano para continuar.'); return }
     if (Object.values(errors).some(Boolean)) return
     setBusy(true)
     try {
       // O servidor valida e recalcula tudo: nenhum valor monetário é enviado daqui.
-      await teamAuth('signup', { email: f.email, password: f.password, full_name: f.name, studio_name: f.studio, plan: p!.id, extras, segment, campaign: campaign() })
-      track('signup_completed', { plano: plan, extras, segmento: segment })
+      await teamAuth('signup', { email: f.email, password: f.password, full_name: f.name, studio_name: f.studio, plan: PLAN.id, period, extras, segment, campaign: campaign() })
+      track('signup_completed', { periodo: period, extras, segmento: segment })
       const { error } = await supabase.auth.signInWithPassword({ email: f.email.trim(), password: f.password })
       if (error) throw new Error('Conta criada. Entre com seu e-mail e senha.')
     } catch (x) {
@@ -104,31 +95,24 @@ function Signup() {
 
   const summary = (
     <div className="su-sum">
-      <p className="su-k">Seu plano</p>
-      {p && !choosing ? (
-        <>
-          <h2 className="su-plan">{p.name}</h2>
-          <p className="su-price">{reais(p.monthlyCents ?? 0)}<small>/mês</small></p>
-          <ul>{SUMMARY[p.slug].map((i) => <li key={i}>{i}</li>)}</ul>
-          <div className="su-extras">
-            <span>Acessos adicionais<small>{reais(SEAT.priceCents)}/mês cada · até {SEAT.max}</small></span>
-            <button type="button" aria-label="Remover um acesso" onClick={() => setExtras(clampExtras(extras - 1))} disabled={!extras}>−</button>
-            <output aria-live="polite">{extras}</output>
-            <button type="button" aria-label="Adicionar um acesso" onClick={() => { setExtras(clampExtras(extras + 1)); track('extra_user_added', { origem: 'cadastro' }) }} disabled={extras >= SEAT.max}>+</button>
-          </div>
-          <div className="su-total"><span>Total mensal</span><b>{reais(monthlyTotal(p.slug, extras))}</b></div>
-          <button type="button" className="su-link" onClick={() => setChoosing(true)}>Alterar plano</button>
-        </>
-      ) : (
-        <div className="su-choose" role="radiogroup" aria-label="Escolha seu plano">
-          {PLANS.map((x) => (
-            <button type="button" role="radio" aria-checked={plan === x.slug} key={x.slug} onClick={() => { setPlan(x.slug); setChoosing(false); setErr(''); track('plan_selected', { plano: x.slug, origem: 'cadastro' }) }}>
-              <b>{x.name}</b><span>{x.desc}</span><em>{reais(x.monthlyCents ?? 0)}/mês</em>
-            </button>
-          ))}
-        </div>
-      )}
-      <p className="su-fine">O acesso do dono está incluído no plano. Você pode trocar de plano depois, em Configurações.</p>
+      <p className="su-k">{TRIAL_DAYS} dias grátis, depois</p>
+      <h2 className="su-plan">{PLAN.name} · tudo incluído</h2>
+      <div className="su-period" role="radiogroup" aria-label="Período de cobrança">
+        {(['mensal', 'anual'] as Period[]).map((x) => (
+          <button type="button" role="radio" key={x} aria-checked={period === x} onClick={() => { setPeriod(x); track('plan_selected', { periodo: x, origem: 'cadastro' }) }}>{x === 'mensal' ? 'Mensal' : 'Anual'}</button>
+        ))}
+      </div>
+      <p className="su-price">{reais(period === 'anual' ? PLAN.annualCents : PLAN.monthlyCents)}<small>{per}</small></p>
+      {period === 'anual' && <p className="su-fine" style={{ marginTop: -12, marginBottom: 16, color: '#a1a1a6' }}>Equivale a {reais(ANNUAL_PER_MONTH)}/mês. Economia de {reais(ANNUAL_SAVING)} no ano.</p>}
+      <ul>{PLAN.includes.map((i) => <li key={i}>{i}</li>)}</ul>
+      <div className="su-extras">
+        <span>Acessos de equipe<small>{reais(SEAT.priceCents)}/mês cada · até {SEAT.max}</small></span>
+        <button type="button" aria-label="Remover um acesso" onClick={() => setExtras(clampExtras(extras - 1))} disabled={!extras}>−</button>
+        <output aria-live="polite">{extras}</output>
+        <button type="button" aria-label="Adicionar um acesso" onClick={() => { setExtras(clampExtras(extras + 1)); track('extra_user_added', { origem: 'cadastro' }) }} disabled={extras >= SEAT.max}>+</button>
+      </div>
+      <div className="su-total"><span>Total {period === 'anual' ? 'anual' : 'mensal'}</span><b>{reais(periodTotal(period, extras))}</b></div>
+      <p className="su-fine">Nada é cobrado agora. No fim do teste você escolhe o plano e paga pelo Asaas (cartão, Pix ou boleto). O acesso do dono está incluído.</p>
     </div>
   )
 
@@ -139,11 +123,11 @@ function Signup() {
         <main className="su-form">
           <Link to="/" className="lp-logo su-logo" aria-label="fokolab, página inicial">foko<b>lab</b>.</Link>
           <details className="su-mob">
-            <summary>{p ? <>{p.name} · <b>{reais(monthlyTotal(p.slug, extras))}/mês</b></> : 'Escolha seu plano'}</summary>
+            <summary>{PLAN.name} {period} · <b>{reais(periodTotal(period, extras))}{per}</b></summary>
             {summary}
           </details>
           <h1 className="h2">Vamos colocar seu negócio em foco.</h1>
-          <p className="lead" style={{ marginTop: 12 }}>{p ? p.signupTitle : 'Crie sua conta.'} Leva um minuto.</p>
+          <p className="lead" style={{ marginTop: 12 }}>Experimente tudo por {TRIAL_DAYS} dias grátis, sem cartão. Leva um minuto.</p>
           <form onSubmit={submit} noValidate className="su-fields">
             <label className={show_('studio') ? 'bad' : ''}>Nome da empresa ou estúdio
               <input value={f.studio} onChange={set('studio')} onBlur={blur('studio')} autoComplete="organization" aria-invalid={!!show_('studio')} aria-describedby="e-studio" required />
@@ -165,7 +149,7 @@ function Signup() {
               <small id="e-pw">{show_('password') || (f.password ? `${f.password.length} de 8 caracteres mínimos` : 'Mínimo de 8 caracteres.')}</small>
             </label>
             {err && <p className="su-err" role="alert">{err}</p>}
-            <button className="btn btn-primary su-btn" disabled={busy}>{busy ? 'Criando sua conta…' : <>Continuar <span className="arrow" aria-hidden="true">↗</span></>}</button>
+            <button className="btn btn-primary su-btn" disabled={busy}>{busy ? 'Criando sua conta…' : <>Começar meus {TRIAL_DAYS} dias grátis <span className="arrow" aria-hidden="true">↗</span></>}</button>
             <p className="su-alt">Já possui uma conta? <Link to="/login">Entrar.</Link></p>
           </form>
         </main>

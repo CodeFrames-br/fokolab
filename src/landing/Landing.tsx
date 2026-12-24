@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import './landing.css'
-import { BRAND, PLANS, featuresFor, type Slug } from '../config/commercial'
+import { BRAND, CTA } from '../config/commercial'
 import { ALL_SEGMENT, PICKS, segmentBySlug, type Segment } from '../config/segments'
 import { track } from '../lib/track'
 import { Calendar, Commercial, Finance, FIN, Frame, INSIGHTS, Overview, PhoneToday, Production, Team, brl } from './Mock'
 import {
-  Arrow, DemoProvider, Faq, Footer, Header, Journey, Manifesto, MobileCta, Photo, Pricing, Security,
-  captureCampaign, institutionalVideo, savePick, savedPick, signupHref, useDemo, useReveal, useSeo,
+  Arrow, DemoProvider, Faq, Footer, Header, Journey, Manifesto, MobileCta, Photo, Pricing, Security, TryCta,
+  captureCampaign, institutionalVideo, savePick, savedPick, signupHref, useDemo, useReveal, useSeo, type SolutionId,
 } from './shared'
 
 const pickSegment = (id: string | null): Segment | null => {
@@ -28,9 +28,10 @@ function Hero({ seg }: { seg: Segment | null }) {
           <p className="sub">{BRAND.signature}</p>
           <p className="txt">Do primeiro orçamento à última entrega. Organize clientes, projetos, produções, equipe e finanças com uma visão completa do seu negócio.</p>
           <div className="cta-row">
-            <a href="#planos" className="btn btn-primary" onClick={() => track('cta_comecar', { origem: 'hero' })}>Começar agora <Arrow /></a>
+            <Link to={signupHref()} className="btn btn-primary" onClick={() => track('cta_comecar', { origem: 'hero' })}>{CTA.label} <Arrow /></Link>
             <button className="btn btn-ghost" onClick={demo.open}>Ver demonstração</button>
           </div>
+          <p className="try-note" style={{ marginTop: 14 }}>{CTA.note}</p>
         </div>
       </div>
       <div className="lp-stage">
@@ -44,8 +45,6 @@ function Hero({ seg }: { seg: Segment | null }) {
 /* 03 · O que você faz? */
 function Identify({ pick, setPick }: { pick: string | null; setPick: (id: string | null) => void }) {
   const seg = pickSegment(pick)
-  const plan = seg ? PLANS.find((p) => p.slug === seg.plan)! : null
-  const segFeatures = seg ? featuresFor(seg.plan).filter((f) => seg.priorities.includes(f.name)) : []
   return (
     <section className="white" id="para-voce" aria-labelledby="id-t">
       <div className="wrap">
@@ -57,7 +56,7 @@ function Identify({ pick, setPick }: { pick: string | null; setPick: (id: string
             <button key={p.id} role="radio" aria-checked={pick === p.id} onClick={() => setPick(pick === p.id ? null : p.id)}>{p.label}</button>
           ))}
         </div>
-        {seg && plan ? (
+        {seg ? (
           <div className="persona demo-swap" key={pick} aria-live="polite">
             <div className="persona-head">
               <Photo k={seg.photo} className="persona-ph" sizes="(max-width: 960px) 100vw, 50vw" />
@@ -68,28 +67,14 @@ function Identify({ pick, setPick }: { pick: string | null; setPick: (id: string
                 <ul className="pains-mini">{seg.pains.map((p) => <li key={p}>{p}</li>)}</ul>
               </div>
             </div>
-            <div className="persona-body">
-              <div className="focus-frame in"><Frame light active="Meu dia"><Overview kind={seg.kind} /></Frame><p className="demo-note">Dados fictícios, apenas para demonstração.</p></div>
-              <div className="persona-side">
-                <h4>O que mais vai ajudar você</h4>
-                <ul className="feat">{segFeatures.map((f) => <li key={f.name}>{f.name}</li>)}</ul>
-                <h4>Projetos como os seus</h4>
-                <ul className="ex">{seg.examples.map(([t, d]) => <li key={t}><b>{t}</b><span>{d}</span></li>)}</ul>
-                <div className="rec-plan">
-                  <span>Plano recomendado</span>
-                  <b>{plan.name}</b>
-                  <p>{seg.money.title}</p>
-                  <div className="cta-row" style={{ marginTop: 16 }}>
-                    <Link to={signupHref(plan.slug, 0, seg.slug || 'tudo')} className="btn btn-primary" onClick={() => track('plan_selected', { plano: plan.slug, origem: 'perfil', segmento: pick })}>{seg.cta} <Arrow /></Link>
-                    {seg.slug && <Link to={'/' + seg.slug} className="btn btn-ghost">Ver página completa</Link>}
-                  </div>
-                </div>
-              </div>
+            <div className="cta-row" style={{ marginTop: 32 }}>
+              <TryCta origem="perfil" segment={seg.slug || 'tudo'} variant="ink" />
+              {seg.slug && <Link to={'/' + seg.slug} className="btn btn-ghost">Ver página completa</Link>}
             </div>
             <button className="back-all" onClick={() => setPick(null)}>← Voltar à visão geral</button>
           </div>
         ) : (
-          <p className="pick-hint rv">Escolha uma opção para ver exemplos, telas e o plano mais indicado para você.</p>
+          <p className="pick-hint rv">Escolha uma opção para ver como o fokolab ajuda no seu dia a dia.</p>
         )}
       </div>
     </section>
@@ -150,6 +135,7 @@ function Pain() {
           {QUESTIONS.map((q, i) => <li key={q} className="rv"><span>{String(i + 1).padStart(2, '0')}</span>{q}</li>)}
         </ol>
         <p className="close rv">Você deveria ter essas respostas em <span className="accent">poucos segundos.</span></p>
+        <TryCta origem="dor" variant="ink" className="rv" />
       </div>
     </section>
   )
@@ -188,6 +174,7 @@ function Vision() {
             <p className="insight demo-swap" key={'i' + tab}><i aria-hidden="true" />{t.insight}</p>
             {t.note.map(([b, s]) => <div key={b}><b>{b}</b><span>{s}</span></div>)}
             <p className="demo-note">Dados fictícios, apenas para demonstração.</p>
+            <TryCta origem="visao" />
           </div>
         </div>
       </div>
@@ -206,7 +193,7 @@ function DemoSection() {
           <p className="eyebrow rv">Demonstração</p>
           <h2 className="h2 rv" id="demo-t">Veja o fokolab<br />por dentro.</h2>
           <p className="lead rv d1">Um tour guiado de dois minutos pelas telas reais do sistema, com dados fictícios. Avance no seu ritmo.</p>
-          <div className="cta-row rv"><button className="btn btn-ink" onClick={demo.open}>Começar demonstração <Arrow /></button></div>
+          <div className="cta-row rv"><button className="btn btn-ink" onClick={demo.open}>Começar demonstração <Arrow /></button><Link to={signupHref()} className="btn btn-ghost" onClick={() => track('cta_comecar', { origem: 'demonstracao' })}>{CTA.label}</Link></div>
           {institutionalVideo && <video className="inst-video" src={institutionalVideo.src} poster={institutionalVideo.poster} controls preload="none" />}
         </div>
         <ol className="demo-steps">{steps.map((s, i) => <li key={s} className="rv"><span>{String(i + 1).padStart(2, '0')}</span><button onClick={demo.open}>{s}</button></li>)}</ol>
@@ -216,38 +203,40 @@ function DemoSection() {
 }
 
 /* 07 · Soluções */
-const SOL: Record<Slug, { tab: string; title: string; text: string; journey: string[]; benefits: string[]; cta: string; photo: 'reuniao' | 'casamento' | 'moda'; visual: JSX.Element }> = {
-  agency: { tab: 'Agency', title: 'Sua produção em foco.', text: 'Da primeira reunião com o cliente à aprovação do último conteúdo. Organize toda a rotina da sua agência.', journey: ['Cliente', 'Briefing', 'Planejamento', 'Roteiro', 'Gravação', 'Edição', 'Aprovação', 'Entrega'], benefits: ['Gestão de clientes', 'Produção de conteúdo', 'Briefings', 'Roteiros', 'Agenda de gravações', 'Tarefas e prazos', 'Gestão de equipe', 'Chat interno', 'Controle de entregas'], cta: 'Conhecer o Agency', photo: 'reuniao', visual: <Frame light active="Projetos"><Production /></Frame> },
-  studio: { tab: 'Studio', title: 'Cada história merece atenção. Cada detalhe também.', text: 'Um casamento pode ser fechado hoje e acontecer daqui a dois anos. Entre essas duas datas, existem dezenas de detalhes que precisam ser lembrados.', journey: ['Primeiro contato', 'Orçamento', 'Contrato', 'Parcelamentos', 'Pré-wedding', 'Briefing', 'Casamento', 'Pós-produção', 'Entrega'], benefits: ['Gestão de eventos', 'Agenda de ensaios', 'Questionário dos noivos', 'Cronograma do casamento', 'Controle de pagamentos', 'Equipe', 'Tarefas de pós-produção', 'Entregas'], cta: 'Conhecer o Studio', photo: 'casamento', visual: <Frame light active="Projetos"><Production wedding /></Frame> },
-  all: { tab: 'All', title: 'Dois universos. Uma gestão integrada.', text: 'Produza conteúdo para marcas durante a semana. Registre histórias nos finais de semana. Acompanhe tudo em um único lugar.', journey: ['Projeto empresarial', 'Casamento', 'Ensaio fotográfico', 'Gravação', 'Agenda compartilhada', 'Financeiro consolidado'], benefits: ['Tudo do Agency', 'Tudo do Studio', 'Agenda unificada', 'Financeiro consolidado', 'Uma equipe para as duas operações'], cta: 'Conhecer o fokolab completo', photo: 'moda', visual: <Frame light active="Agenda"><Calendar /></Frame> },
+const SOL: Record<SolutionId, { tab: string; title: string; text: string; journey: string[]; benefits: string[]; cta: string; photo: 'reuniao' | 'casamento' | 'moda'; visual: JSX.Element }> = {
+  conteudo: { tab: 'Conteúdo', title: 'Sua produção em foco.', text: 'Da primeira reunião com o cliente à aprovação do último conteúdo. Organize toda a rotina da sua agência.', journey: ['Cliente', 'Briefing', 'Planejamento', 'Roteiro', 'Gravação', 'Edição', 'Aprovação', 'Entrega'], benefits: ['Gestão de clientes', 'Produção de conteúdo', 'Briefings', 'Roteiros', 'Agenda de gravações', 'Tarefas e prazos', 'Gestão de equipe', 'Chat interno', 'Controle de entregas'], cta: CTA.label, photo: 'reuniao', visual: <Frame light active="Projetos"><Production /></Frame> },
+  fotografia: { tab: 'Fotografia e casamentos', title: 'Cada história merece atenção. Cada detalhe também.', text: 'Um casamento pode ser fechado hoje e acontecer daqui a dois anos. Entre essas duas datas, existem dezenas de detalhes que precisam ser lembrados.', journey: ['Primeiro contato', 'Orçamento', 'Contrato', 'Parcelamentos', 'Pré-wedding', 'Briefing', 'Casamento', 'Pós-produção', 'Entrega'], benefits: ['Gestão de eventos', 'Agenda de ensaios', 'Questionário dos noivos', 'Cronograma do casamento', 'Controle de pagamentos', 'Equipe', 'Tarefas de pós-produção', 'Entregas'], cta: CTA.label, photo: 'casamento', visual: <Frame light active="Projetos"><Production wedding /></Frame> },
+  tudo: { tab: 'Os dois', title: 'Dois universos. Uma gestão integrada.', text: 'Produza conteúdo para marcas durante a semana. Registre histórias nos finais de semana. Acompanhe tudo em um único lugar.', journey: ['Projeto empresarial', 'Casamento', 'Ensaio fotográfico', 'Gravação', 'Agenda compartilhada', 'Financeiro consolidado'], benefits: ['Conteúdo e casamentos na mesma conta', 'Calendário de conteúdo', 'Agenda unificada', 'Financeiro consolidado', 'Uma equipe para as duas operações'], cta: CTA.label, photo: 'moda', visual: <Frame light active="Agenda"><Calendar /></Frame> },
 }
-function Solutions({ preferred }: { preferred?: Slug }) {
-  const initial = (): Slug => { const h = location.hash.slice(1); return h === 'agency' || h === 'studio' || h === 'all' ? h : preferred ?? 'agency' }
-  const [s, setS] = useState<Slug>(initial)
+const SOL_IDS: SolutionId[] = ['conteudo', 'fotografia', 'tudo']
+const LEGACY_HASH: Record<string, SolutionId> = { agency: 'conteudo', creative: 'conteudo', studio: 'fotografia', all: 'tudo', one: 'tudo' }
+const fromHash = (): SolutionId | null => { const h = location.hash.slice(1); return (SOL_IDS as string[]).includes(h) ? (h as SolutionId) : LEGACY_HASH[h] ?? null }
+function Solutions({ preferred }: { preferred?: SolutionId }) {
+  const [s, setS] = useState<SolutionId>(() => fromHash() ?? preferred ?? 'conteudo')
   useEffect(() => { if (preferred) setS(preferred) }, [preferred])
   useEffect(() => {
-    const on = () => { const h = location.hash.slice(1); if (h === 'agency' || h === 'studio' || h === 'all') setS(h) }
+    const on = () => { const h = fromHash(); if (h) setS(h) }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
-  const sol = SOL[s], plan = PLANS.find((p) => p.slug === s)!
+  const sol = SOL[s]
   return (
     <section className="white" id="solucoes" aria-labelledby="sol-t">
-      <span id="agency" className="anchor" /><span id="studio" className="anchor" /><span id="all" className="anchor" />
+      <span id="conteudo" className="anchor" /><span id="fotografia" className="anchor" /><span id="tudo" className="anchor" /><span id="agency" className="anchor" /><span id="studio" className="anchor" /><span id="all" className="anchor" />
       <div className="wrap">
         <p className="eyebrow rv">Soluções</p>
-        <h2 className="h2 rv" id="sol-t">Diferentes formas de criar.<br />Um fokolab para cada uma delas.</h2>
+        <h2 className="h2 rv" id="sol-t">Diferentes formas de criar.<br />Um fokolab para todas elas.</h2>
         <div className="seg-lp" role="tablist" aria-label="Soluções">
-          {(Object.keys(SOL) as Slug[]).map((k) => <button key={k} role="tab" aria-selected={s === k} aria-pressed={s === k} onClick={() => { setS(k); history.replaceState(null, '', '#' + k) }}>fokolab {SOL[k].tab}</button>)}
+          {SOL_IDS.map((k) => <button key={k} role="tab" aria-selected={s === k} aria-pressed={s === k} onClick={() => { setS(k); history.replaceState(null, '', '#' + k) }}>{SOL[k].tab}</button>)}
         </div>
         <div className="sol demo-swap" key={s}>
           <div>
-            <p className="eyebrow">{plan.name}</p>
+            <p className="eyebrow">Tudo no mesmo plano</p>
             <h3 className="h2" style={{ fontSize: 'clamp(34px, 4.4vw, 58px)' }}>{sol.title}</h3>
             <p className="lead2">{sol.text}</p>
             <Journey steps={sol.journey} light />
             <ul className="feat">{sol.benefits.map((b) => <li key={b}>{b}</li>)}</ul>
-            <div className="cta-row"><Link to={signupHref(s)} className="btn btn-ink" onClick={() => track('plan_selected', { plano: s, origem: 'solucoes' })}>{sol.cta} <Arrow /></Link></div>
+            <TryCta origem={'solucoes_' + s} variant="ink" />
           </div>
           <div className="sol-visual">
             <Photo k={sol.photo} className="sol-ph" sizes="(max-width: 960px) 100vw, 50vw" />
@@ -282,6 +271,7 @@ export function Money() {
         <div className="focus-frame demo-swap" key={p}><Frame active="Financeiro"><Finance period={p} /></Frame></div>
         <p className="demo-note">Valores fictícios, apenas para demonstração.</p>
         <p className="close h3 rv" style={{ marginTop: 64 }}>Mais previsibilidade para planejar.<br /><span className="muted">Mais segurança para crescer.</span></p>
+        <TryCta origem="financeiro" className="rv" />
       </div>
     </section>
   )
@@ -308,6 +298,7 @@ export function TeamSection() {
           <div className="rv"><b>Gestor</b><span>Acompanha toda a operação.</span></div>
         </div>
         <p className="demo-note">Hoje existem dois níveis de acesso: dono e equipe. A equipe não vê orçamentos, valores nem o Financeiro.</p>
+        <TryCta origem="equipe" variant="ink" className="rv" />
       </div>
     </section>
   )
@@ -325,6 +316,7 @@ function WorkJourney() {
         <ol className="work-line">
           {WORK.map(([t, m], i) => <li key={t} className="rv" style={{ transitionDelay: `${i * 0.04}s` }}><span>{String(i + 1).padStart(2, '0')}</span><b>{t}</b><em>{m}</em></li>)}
         </ol>
+        <TryCta origem="jornada" className="rv" />
       </div>
     </section>
   )
@@ -344,6 +336,7 @@ function Story() {
           <p className="big">Criar.</p>
           <p>Foi dessa experiência que nasceu o fokolab. Uma plataforma pensada para a realidade de quem transforma criatividade em negócio.</p>
         </div>
+        <TryCta origem="historia" className="rv" />
       </div>
     </section>
   )
@@ -370,19 +363,19 @@ export default function Landing() {
           <Pain />
           <Vision />
           <DemoSection />
-          <Solutions preferred={seg?.plan} />
+          <Solutions preferred={seg ? (seg.kind === 'agency' ? 'conteudo' : seg.kind === 'studio' ? 'fotografia' : 'tudo') : undefined} />
           <Money />
           <TeamSection />
           <WorkJourney />
           <Story />
-          <Pricing recommended={seg?.plan} />
+          <Pricing />
           <Security />
           <Faq extra={seg?.faq} />
           <Manifesto />
           <div className="m-cta-space" aria-hidden="true" />
         </main>
         <Footer home />
-        <MobileCta href={seg ? signupHref(seg.plan, 0, seg.slug || 'tudo') : '#planos'} />
+        <MobileCta href={signupHref('mensal', 0, seg ? seg.slug || 'tudo' : undefined)} />
       </div>
     </DemoProvider>
   )

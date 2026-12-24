@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { hasAccess, trialDaysLeft } from '../lib/domain'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Sun, CalendarDays, Bell, Target, FileText, Users, FileSignature, FolderKanban, Clapperboard,
   Scissors, CircleCheck, Send, Archive, ListChecks, Wallet, MessageCircle, Settings, Ellipsis, LogOut,
-  type LucideIcon,
-} from 'lucide-react'
+  type LucideIcon, CalendarRange, BarChart3 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useSession } from '../lib/session'
-import { PLANS } from '../lib/domain'
 import { initial } from '../lib/format'
 import { Sheet } from './ui'
 
@@ -28,6 +27,7 @@ export const MENU: { group: string; items: Item[] }[] = [
   { group: 'Produção', items: [
     { to: '/app/projetos', label: 'Projetos', icon: FolderKanban },
     { to: '/app/gravacoes', label: 'Gravações', icon: Clapperboard },
+    { to: '/app/calendario', label: 'Calendário de conteúdo', icon: CalendarRange },
   ] },
   { group: 'Flow', items: [
     { to: '/app/fila', label: 'Fila de edição', icon: Scissors },
@@ -36,7 +36,7 @@ export const MENU: { group: string; items: Item[] }[] = [
     { to: '/app/arquivos', label: 'Arquivos', icon: Archive },
     { to: '/app/tarefas', label: 'Tarefas', icon: ListChecks },
   ] },
-  { group: 'Financeiro', items: [{ to: '/app/financeiro', label: 'Financeiro', icon: Wallet, owner: true }] },
+  { group: 'Financeiro', items: [{ to: '/app/financeiro', label: 'Financeiro', icon: Wallet, owner: true }, { to: '/app/relatorios', label: 'Relatórios', icon: BarChart3, owner: true }] },
   { group: 'Mensagens', items: [{ to: '/app/mensagens', label: 'Fala com a equipe', icon: MessageCircle }] },
 ]
 
@@ -79,7 +79,6 @@ export default function Layout() {
   const [more, setMore] = useState(false)
   const loc = useLocation()
   useEffect(() => { setMore(false); window.scrollTo(0, 0) }, [loc.pathname])
-  const plan = PLANS.find((p) => p.id === org?.plan)
   const count = (to: string) => (to === '/app/mensagens' ? badges.msgs : to === '/app/notificacoes' ? badges.notifs : 0)
   const groups = MENU.map((g) => ({ ...g, items: g.items.filter((i) => !i.owner || isOwner) })).filter((g) => g.items.length)
   const isAt = (p: string) => loc.pathname === p || loc.pathname.startsWith(p + '/')
@@ -96,7 +95,7 @@ export default function Layout() {
       <div className="glow" aria-hidden="true" />
       <aside className="side" aria-label="Menu principal">
         <div className="brand">foko<span>lab</span></div>
-        <div className="studio-chip"><b>{org?.name}</b><span className="small muted">Plano {plan?.name}</span></div>
+        <div className="studio-chip"><b>{org?.name}</b><span className="small muted">fokolab · tudo incluído</span></div>
         <nav>
           {groups.map((g) => (
             <div className="nav-group" key={g.group}><h4>{g.group}</h4>{g.items.map(link)}</div>
@@ -112,7 +111,10 @@ export default function Layout() {
 
       <div>
         <header className="topbar"><div className="brand">foko<span>lab</span></div><span className="avatar">{initial(profile?.full_name)}</span></header>
-        <main className="main"><Outlet /></main>
+        <main className="main">
+          <TrialBar />
+          {hasAccess(org) || loc.pathname.startsWith('/app/assinatura') || loc.pathname.startsWith('/app/ajustes') ? <Outlet /> : <Paywall />}
+        </main>
       </div>
 
       <nav className="tabbar" aria-label="Atalhos">
@@ -142,6 +144,30 @@ export default function Layout() {
           <button className="item link" style={{ width: '100%', border: 0, background: 'none', color: 'var(--bad)' }} onClick={() => supabase.auth.signOut()}><LogOut style={{ width: 20, height: 20 }} /><span>Sair</span></button>
         </div>
       </Sheet>
+    </div>
+  )
+}
+
+function TrialBar() {
+  const { org, isOwner } = useSession()
+  const days = trialDaysLeft(org)
+  if (days === null || !hasAccess(org)) return null
+  return (
+    <div className="trial-bar" role="status">
+      <span>{days <= 1 ? 'Último dia do seu teste grátis.' : `Teste grátis: faltam ${days} dias.`} Tudo está liberado até lá.</span>
+      {isOwner ? <Link className="btn primary sm" to="/app/assinatura">Assinar agora</Link> : <span className="small muted">Fale com o responsável pelo estúdio para continuar depois do teste.</span>}
+    </div>
+  )
+}
+
+function Paywall() {
+  const { org, isOwner } = useSession()
+  const ended = org?.access_status === 'trial'
+  return (
+    <div className="paywall">
+      <h1>{ended ? 'Seu teste grátis terminou.' : 'Seu acesso está pausado.'}</h1>
+      <p className="muted">{ended ? 'Esperamos que o fokolab tenha ajudado. Assine para continuar de onde parou: tudo o que você cadastrou continua guardado.' : 'Não identificamos o pagamento da assinatura. Regularize para voltar a usar: seus dados continuam guardados.'}</p>
+      {isOwner ? <Link className="btn primary lg" to="/app/assinatura">Escolher meu plano</Link> : <p>Peça ao responsável pelo estúdio para assinar o fokolab.</p>}
     </div>
   )
 }

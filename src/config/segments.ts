@@ -2,13 +2,12 @@
 // e as páginas de venda por profissão (/agencias, /fotografos…).
 // Todo o texto comercial de cada segmento fica aqui. Os componentes só leem esta configuração.
 import type { PhotoKey } from './photos'
-import type { Slug } from './commercial'
 
 export type MockKind = 'agency' | 'studio' | 'all'
 export type Segment = {
   slug: string // rota: /<slug>
   menu: string; menuDesc: string; group: 'agencias' | 'foto' | 'outros'
-  plan: Slug; kind: MockKind
+  kind: MockKind
   seoTitle: string; seoDesc: string
   eyebrow: string; headline: string; sub: string
   photo: PhotoKey; photo2: PhotoKey
@@ -27,7 +26,7 @@ const J_PHOTO = ['Primeiro contato', 'Orçamento', 'Contrato', 'Briefing', 'Ensa
 
 export const SEGMENTS: Segment[] = [
   {
-    slug: 'agencias', menu: 'Agências', menuDesc: 'Clientes, produção e equipe em um só lugar.', group: 'agencias', plan: 'agency', kind: 'agency',
+    slug: 'agencias', menu: 'Agências', menuDesc: 'Clientes, produção e equipe em um só lugar.', group: 'agencias', kind: 'agency',
     seoTitle: 'fokolab para agências — gestão de clientes, produção e equipe',
     seoDesc: 'CRM, orçamentos, projetos, roteiros, fila de edição, aprovação e financeiro para agências criativas.',
     eyebrow: 'fokolab para agências', headline: 'Sua agência cresceu.\nSua gestão acompanhou?',
@@ -35,14 +34,14 @@ export const SEGMENTS: Segment[] = [
     photo: 'reuniao', photo2: 'editor',
     pains: ['Cada cliente vive num grupo de WhatsApp diferente.', 'Você só descobre o atraso quando o cliente cobra.', 'Ninguém sabe ao certo o que está na fila de edição.', 'O faturamento cresce, mas a margem some.'],
     examples: [['Conteúdo mensal · Loja Ateliê', '8 reels, 2 gravações, aprovação por link'], ['Lançamento · Clínica Vida', 'Vídeo institucional e campanha'], ['Gestão de redes · Café Grão', 'Roteiros semanais e calendário']],
-    priorities: ['CRM com funil de negociações', 'Orçamentos com aprovação online', 'Roteiros por vídeo, com status', 'Fila de edição por editor', 'Aprovação de vídeos pelo cliente', 'Cobrança com QR Code Pix'],
+    priorities: ['CRM com funil de negociações', 'Orçamentos com aprovação online', 'Calendário de conteúdo por cliente', 'Fila de edição por editor', 'Aprovação de vídeos pelo cliente', 'Relatórios do negócio'],
     journey: J_AGENCY,
     money: { title: 'Saiba quais contas realmente pagam a operação.', text: 'Mensalidades, parcelas e despesas da equipe no mesmo lugar, com o resultado do mês sempre à vista.', points: ['Mensalidades de cada cliente como cobrança', 'Despesas fixas de equipe e software', 'Atrasos destacados no resumo'] },
     faq: [['Consigo separar o trabalho por cliente?', 'Sim. Cada cliente tem ficha própria, e projetos, contratos e cobranças ficam ligados a ele.'], ['Meu editor vê o financeiro?', 'Não. A equipe vê tarefas, projetos, fila e agenda, mas não vê valores nem o Financeiro.']],
     cta: 'Organizar minha agência',
   },
   {
-    slug: 'mini-agencias', menu: 'Mini agências', menuDesc: 'Para equipes de duas a cinco pessoas.', group: 'agencias', plan: 'agency', kind: 'agency',
+    slug: 'mini-agencias', menu: 'Mini agências', menuDesc: 'Para equipes de duas a cinco pessoas.', group: 'agencias', kind: 'agency',
     seoTitle: 'fokolab para mini agências — gestão para equipes pequenas',
     seoDesc: 'Gestão de clientes, produção e financeiro para agências pequenas que fazem de tudo um pouco.',
     eyebrow: 'fokolab para mini agências', headline: 'Sua equipe é pequena.\nSuas responsabilidades não.',
@@ -57,7 +56,7 @@ export const SEGMENTS: Segment[] = [
     cta: 'Organizar minha equipe',
   },
   {
-    slug: 'social-media', menu: 'Social media', menuDesc: 'Roteiros, gravações e aprovações por cliente.', group: 'agencias', plan: 'agency', kind: 'agency',
+    slug: 'social-media', menu: 'Social media', menuDesc: 'Roteiros, gravações e aprovações por cliente.', group: 'agencias', kind: 'agency',
     seoTitle: 'fokolab para social media — gestão de clientes e conteúdo',
     seoDesc: 'Organize clientes, roteiros, gravações, aprovações e cobranças mensais em um só lugar.',
     eyebrow: 'fokolab para social media', headline: 'Você organiza o conteúdo de todo mundo.\nE o seu negócio?',
@@ -65,14 +64,14 @@ export const SEGMENTS: Segment[] = [
     photo: 'agencia', photo2: 'reuniao',
     pains: ['Aprovação de conteúdo perdida no WhatsApp.', 'Roteiros espalhados em documentos soltos.', 'Gravações remarcadas sem registro.', 'Mensalidade atrasada que ninguém cobrou.'],
     examples: [['Gestão mensal · Studio Pilates', '12 posts e 4 reels'], ['Lançamento · Marca de roupas', 'Roteiros e captação'], ['Perfil profissional · Dra. Ana', 'Conteúdo semanal']],
-    priorities: ['Roteiros por vídeo, com status', 'Aprovação de vídeos pelo cliente', 'Dias de gravação ligados à agenda', 'Cadastro de clientes', 'Contratos com parcelas', 'Cobrança com QR Code Pix'],
+    priorities: ['Calendário de conteúdo por cliente', 'Roteiros por vídeo, com status', 'Aprovação de vídeos pelo cliente', 'Dias de gravação ligados à agenda', 'Contratos com parcelas', 'Cobrança com QR Code Pix'],
     journey: J_AGENCY,
     money: { title: 'Mensalidade em dia, sem constrangimento.', text: 'Gere a cobrança com QR Code Pix e mande o link pelo WhatsApp em um toque.', points: ['Link de pagamento por cobrança', 'Lembrete visual de atrasos', 'Recebido e a receber do mês'] },
     faq: [['O cliente precisa criar conta para aprovar?', 'Não. Ele recebe um link, assiste e aprova ou pede ajustes.'], ['Consigo cobrar mensalidades?', 'Sim. Contratos geram parcelas que viram cobranças com link Pix.']],
     cta: 'Organizar meus clientes',
   },
   {
-    slug: 'produtoras', menu: 'Produtoras', menuDesc: 'Da pré-produção à entrega, com a equipe junto.', group: 'agencias', plan: 'agency', kind: 'agency',
+    slug: 'produtoras', menu: 'Produtoras', menuDesc: 'Da pré-produção à entrega, com a equipe junto.', group: 'agencias', kind: 'agency',
     seoTitle: 'fokolab para produtoras — da pré-produção à entrega',
     seoDesc: 'Briefing, roteiros, dias de gravação, fila de edição, aprovação e financeiro para produtoras audiovisuais.',
     eyebrow: 'fokolab para produtoras', headline: 'Da pré-produção à entrega.\nTudo sob controle.',
@@ -87,7 +86,7 @@ export const SEGMENTS: Segment[] = [
     cta: 'Organizar minhas produções',
   },
   {
-    slug: 'videomakers', menu: 'Videomakers', menuDesc: 'Gravações, edições e cobranças sem planilha.', group: 'agencias', plan: 'agency', kind: 'agency',
+    slug: 'videomakers', menu: 'Videomakers', menuDesc: 'Gravações, edições e cobranças sem planilha.', group: 'agencias', kind: 'agency',
     seoTitle: 'fokolab para videomakers — mais tempo atrás da câmera',
     seoDesc: 'Agenda de gravações, roteiros, fila de edição, aprovação e cobrança Pix para videomakers.',
     eyebrow: 'fokolab para videomakers', headline: 'Mais tempo atrás da câmera.\nMenos tempo atrás de planilhas.',
@@ -102,7 +101,7 @@ export const SEGMENTS: Segment[] = [
     cta: 'Organizar minhas gravações',
   },
   {
-    slug: 'fotografos', menu: 'Fotógrafos', menuDesc: 'Ensaios, contratos e entregas organizados.', group: 'foto', plan: 'studio', kind: 'studio',
+    slug: 'fotografos', menu: 'Fotógrafos', menuDesc: 'Ensaios, contratos e entregas organizados.', group: 'foto', kind: 'studio',
     seoTitle: 'fokolab para fotógrafos — gestão de ensaios e entregas',
     seoDesc: 'CRM, orçamentos, contratos com parcelas, agenda de ensaios e financeiro para fotógrafos.',
     eyebrow: 'fokolab para fotógrafos', headline: 'Você cuida de cada imagem.\nQuem cuida do seu negócio?',
@@ -117,7 +116,7 @@ export const SEGMENTS: Segment[] = [
     cta: 'Organizar meus ensaios',
   },
   {
-    slug: 'casamentos', menu: 'Casamentos', menuDesc: 'Do contrato ao grande dia, sem esquecer detalhes.', group: 'foto', plan: 'studio', kind: 'studio',
+    slug: 'casamentos', menu: 'Casamentos', menuDesc: 'Do contrato ao grande dia, sem esquecer detalhes.', group: 'foto', kind: 'studio',
     seoTitle: 'fokolab para casamentos — gestão para fotógrafos e filmmakers de casamento',
     seoDesc: 'Contratos com parcelas, questionário dos noivos, cronograma do dia e agenda para quem registra casamentos.',
     eyebrow: 'fokolab para casamentos', headline: 'Você registra o grande dia.\nQuem organiza todos os outros?',
@@ -132,7 +131,7 @@ export const SEGMENTS: Segment[] = [
     cta: 'Organizar meus casamentos',
   },
   {
-    slug: 'estudios', menu: 'Estúdios de fotografia', menuDesc: 'Agenda de estúdio, equipe e financeiro.', group: 'foto', plan: 'studio', kind: 'studio',
+    slug: 'estudios', menu: 'Estúdios de fotografia', menuDesc: 'Agenda de estúdio, equipe e financeiro.', group: 'foto', kind: 'studio',
     seoTitle: 'fokolab para estúdios de fotografia — agenda e gestão',
     seoDesc: 'Agenda de ensaios, equipe, contratos, cobranças e financeiro para estúdios de fotografia.',
     eyebrow: 'fokolab para estúdios', headline: 'Uma agenda cheia merece\numa gestão à altura.',
@@ -147,7 +146,7 @@ export const SEGMENTS: Segment[] = [
     cta: 'Organizar meu estúdio',
   },
   {
-    slug: 'freelancers', menu: 'Freelancers', menuDesc: 'Seu trabalho organizado, mesmo sozinho.', group: 'outros', plan: 'agency', kind: 'all',
+    slug: 'freelancers', menu: 'Freelancers', menuDesc: 'Seu trabalho organizado, mesmo sozinho.', group: 'outros', kind: 'all',
     seoTitle: 'fokolab para freelancers criativos — organize seu trabalho',
     seoDesc: 'Clientes, orçamentos, agenda, projetos e cobranças Pix para freelancers criativos.',
     eyebrow: 'fokolab para freelancers', headline: 'Trabalhar sozinho não significa\nfazer tudo de cabeça.',
@@ -158,7 +157,7 @@ export const SEGMENTS: Segment[] = [
     priorities: ['Meu dia com tarefas e agenda de hoje', 'Orçamentos com aprovação online', 'Projetos com etapas', 'Cobrança com QR Code Pix', 'Recebido, a receber e despesas', 'Funciona no celular e no computador'],
     journey: ['Primeiro contato', 'Orçamento', 'Projeto', 'Produção', 'Aprovação', 'Entrega', 'Cobrança'],
     money: { title: 'Saiba quanto você realmente ganha.', text: 'Receitas e despesas do mês em uma tela, sem precisar de planilha.', points: ['Cobranças com Pix', 'Despesas do mês', 'Resultado'] },
-    faq: [['Preciso ter equipe?', 'Não. O plano já inclui o seu acesso. Acessos adicionais são opcionais.'], ['Faço vídeo e fotografia. Qual plano?', 'O All junta os dois módulos por um valor menor que contratar separado.']],
+    faq: [['Preciso ter equipe?', 'Não. O plano já inclui o seu acesso. Acessos adicionais são opcionais.'], ['Faço vídeo e fotografia. Funciona?', 'Sim. Um único plano tem tudo: projetos empresariais, casamentos e ensaios na mesma conta.']],
     cta: 'Organizar meu trabalho',
   },
 ]
@@ -166,22 +165,22 @@ export const SEGMENTS: Segment[] = [
 export const segmentBySlug = (s?: string | null) => SEGMENTS.find((x) => x.slug === s)
 
 // Opções do seletor "O que você faz?" da home. `seg` aponta para um segmento acima;
-// a opção "Faço um pouco de tudo" usa o plano All e a visão integrada.
-export const PICKS: { id: string; label: string; seg?: string; plan: Slug }[] = [
-  { id: 'agencia', label: 'Agência', seg: 'agencias', plan: 'agency' },
-  { id: 'social', label: 'Social media', seg: 'social-media', plan: 'agency' },
-  { id: 'audiovisual', label: 'Audiovisual', seg: 'produtoras', plan: 'agency' },
-  { id: 'fotografia', label: 'Fotografia', seg: 'fotografos', plan: 'studio' },
-  { id: 'casamento', label: 'Casamento', seg: 'casamentos', plan: 'studio' },
-  { id: 'estudio', label: 'Estúdio', seg: 'estudios', plan: 'studio' },
-  { id: 'freelancer', label: 'Freelancer', seg: 'freelancers', plan: 'agency' },
-  { id: 'tudo', label: 'Faço um pouco de tudo', plan: 'all' },
+// a opção "Faço um pouco de tudo" usa a visão integrada.
+export const PICKS: { id: string; label: string; seg?: string }[] = [
+  { id: 'agencia', label: 'Agência', seg: 'agencias' },
+  { id: 'social', label: 'Social media', seg: 'social-media' },
+  { id: 'audiovisual', label: 'Audiovisual', seg: 'produtoras' },
+  { id: 'fotografia', label: 'Fotografia', seg: 'fotografos' },
+  { id: 'casamento', label: 'Casamento', seg: 'casamentos' },
+  { id: 'estudio', label: 'Estúdio', seg: 'estudios' },
+  { id: 'freelancer', label: 'Freelancer', seg: 'freelancers' },
+  { id: 'tudo', label: 'Faço um pouco de tudo' },
 ]
 
 // Conteúdo da opção "Faço um pouco de tudo" (sem página própria).
 export const ALL_SEGMENT: Segment = {
-  slug: '', menu: 'Faço um pouco de tudo', menuDesc: '', group: 'outros', plan: 'all', kind: 'all',
-  seoTitle: '', seoDesc: '', eyebrow: 'fokolab All', headline: 'Dois universos.\nUma gestão integrada.',
+  slug: '', menu: 'Faço um pouco de tudo', menuDesc: '', group: 'outros', kind: 'all',
+  seoTitle: '', seoDesc: '', eyebrow: 'fokolab para quem faz de tudo', headline: 'Dois universos.\nUma gestão integrada.',
   sub: 'Produza conteúdo para marcas durante a semana. Registre histórias nos finais de semana. Acompanhe tudo em um único lugar.',
   photo: 'moda', photo2: 'casamento',
   pains: ['Duas agendas que nunca conversam.', 'Casamentos e clientes mensais no mesmo caderno.', 'Equipe dividida sem saber a prioridade.', 'Financeiro de cada operação num lugar diferente.'],
@@ -189,5 +188,5 @@ export const ALL_SEGMENT: Segment = {
   priorities: ['Agenda com cores por tipo de compromisso', 'Roteiros por vídeo, com status', 'Questionário dos noivos', 'Cronograma do dia do casamento', 'Recebido, a receber e despesas', 'Tarefas por pessoa e prazo'],
   journey: ['Primeiro contato', 'Orçamento', 'Contrato', 'Projeto', 'Gravação ou evento', 'Edição', 'Entrega', 'Cobrança'],
   money: { title: 'Um financeiro para as duas operações.', text: 'Mensalidades de marcas e parcelas de casamentos no mesmo resultado do mês.', points: ['Financeiro consolidado', 'Parcelas e mensalidades', 'Resultado do mês'] },
-  faq: [], cta: 'Conhecer o fokolab completo',
+  faq: [], cta: 'Começar agora',
 }
