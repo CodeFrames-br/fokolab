@@ -34,8 +34,9 @@ export const ANNUAL_OFF_PCT = Math.round((ANNUAL_SAVING / (PLAN.monthlyCents * 1
 // Para ampliar o limite no futuro, altere só `max` (o simulador e o cadastro acompanham).
 export const SEAT = { priceCents: 1990, max: 2, label: 'Acesso adicional de equipe' }
 
-// Período de teste: não existe configuração real. Mantenha null até existir.
-export const TRIAL_DAYS: number | null = null
+// Teste grátis: dias de acesso completo, sem cartão, a partir do cadastro (o banco usa o mesmo prazo).
+export const TRIAL_DAYS = 3
+export const CTA = { label: 'Quero experimentar', note: `${TRIAL_DAYS} dias grátis, sem cartão.` }
 
 export const parsePeriod = (s?: string | null): Period => (s === 'anual' ? 'anual' : 'mensal')
 export const clampExtras = (n: unknown) => Math.max(0, Math.min(SEAT.max, Math.floor(Number(n) || 0)))
@@ -94,9 +95,9 @@ export const FAQ: { q: string; a: string; pending?: true }[] = [
   { q: 'Minha equipe consegue visualizar meus dados financeiros?', a: 'Não. Existem dois níveis de acesso: dono e equipe. A equipe não vê orçamentos, valores das negociações, o Financeiro nem os Relatórios.' },
   { q: 'Posso acessar pelo celular?', a: 'Sim. O fokolab funciona no navegador do celular e do computador. No iPhone e no Mac, você pode adicioná-lo à tela de início ou ao Dock e usar como um app.' },
   { q: 'Como funciona a segurança das informações?', a: 'Cada empresa só enxerga os próprios dados: o isolamento é feito por regras de acesso dentro do banco de dados, e não apenas na tela. O acesso é por e-mail e senha, a conexão é segura (HTTPS) e os dados ficam em nuvem, em servidores no Brasil (São Paulo).' },
-  { q: 'Como funciona o pagamento?', a: '', pending: true },
+  { q: 'Posso testar antes de pagar?', a: `Sim. Você tem ${TRIAL_DAYS} dias grátis com tudo liberado, sem cadastrar cartão. No fim do teste, escolhe o plano mensal ou anual para continuar usando.` },
+  { q: 'Como funciona o pagamento?', a: 'A assinatura é feita pelo Asaas, uma plataforma de pagamentos: você escolhe mensal ou anual e paga com cartão de crédito, Pix ou boleto, na página segura do Asaas.' },
   { q: 'Posso trocar do mensal para o anual?', a: '', pending: true },
-  { q: 'Existe período de teste?', a: '', pending: true },
   { q: 'Como funciona o cancelamento?', a: '', pending: true },
   { q: 'O que acontece com meus dados se eu cancelar?', a: '', pending: true },
   { q: 'Como funciona o suporte?', a: '', pending: true },

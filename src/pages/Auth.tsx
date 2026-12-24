@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ANNUAL_PER_MONTH, ANNUAL_SAVING, PLAN, SEAT, clampExtras, parsePeriod, periodTotal, reais, type Period } from '../config/commercial'
+import { ANNUAL_PER_MONTH, ANNUAL_SAVING, PLAN, SEAT, TRIAL_DAYS, clampExtras, parsePeriod, periodTotal, reais, type Period } from '../config/commercial'
 import { segmentBySlug } from '../config/segments'
 import { track } from '../lib/track'
 import { supabase, teamAuth } from '../lib/supabase'
@@ -95,7 +95,7 @@ function Signup() {
 
   const summary = (
     <div className="su-sum">
-      <p className="su-k">Seu plano</p>
+      <p className="su-k">{TRIAL_DAYS} dias grátis, depois</p>
       <h2 className="su-plan">{PLAN.name} · tudo incluído</h2>
       <div className="su-period" role="radiogroup" aria-label="Período de cobrança">
         {(['mensal', 'anual'] as Period[]).map((x) => (
@@ -112,7 +112,7 @@ function Signup() {
         <button type="button" aria-label="Adicionar um acesso" onClick={() => { setExtras(clampExtras(extras + 1)); track('extra_user_added', { origem: 'cadastro' }) }} disabled={extras >= SEAT.max}>+</button>
       </div>
       <div className="su-total"><span>Total {period === 'anual' ? 'anual' : 'mensal'}</span><b>{reais(periodTotal(period, extras))}</b></div>
-      <p className="su-fine">O acesso do dono está incluído no plano.</p>
+      <p className="su-fine">Nada é cobrado agora. No fim do teste você escolhe o plano e paga pelo Asaas (cartão, Pix ou boleto). O acesso do dono está incluído.</p>
     </div>
   )
 
@@ -127,7 +127,7 @@ function Signup() {
             {summary}
           </details>
           <h1 className="h2">Vamos colocar seu negócio em foco.</h1>
-          <p className="lead" style={{ marginTop: 12 }}>Crie sua conta. Leva um minuto.</p>
+          <p className="lead" style={{ marginTop: 12 }}>Experimente tudo por {TRIAL_DAYS} dias grátis, sem cartão. Leva um minuto.</p>
           <form onSubmit={submit} noValidate className="su-fields">
             <label className={show_('studio') ? 'bad' : ''}>Nome da empresa ou estúdio
               <input value={f.studio} onChange={set('studio')} onBlur={blur('studio')} autoComplete="organization" aria-invalid={!!show_('studio')} aria-describedby="e-studio" required />
@@ -149,7 +149,7 @@ function Signup() {
               <small id="e-pw">{show_('password') || (f.password ? `${f.password.length} de 8 caracteres mínimos` : 'Mínimo de 8 caracteres.')}</small>
             </label>
             {err && <p className="su-err" role="alert">{err}</p>}
-            <button className="btn btn-primary su-btn" disabled={busy}>{busy ? 'Criando sua conta…' : <>Continuar <span className="arrow" aria-hidden="true">↗</span></>}</button>
+            <button className="btn btn-primary su-btn" disabled={busy}>{busy ? 'Criando sua conta…' : <>Começar meus {TRIAL_DAYS} dias grátis <span className="arrow" aria-hidden="true">↗</span></>}</button>
             <p className="su-alt">Já possui uma conta? <Link to="/login">Entrar.</Link></p>
           </form>
         </main>

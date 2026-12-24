@@ -1,5 +1,6 @@
 // fokolab · billing — camada de pagamentos (Asaas)
-// STATUS: PREPARADA, NÃO PUBLICADA. Ver docs/ASAAS.md antes de fazer deploy.
+// Publicada, mas só cria cobranças depois que ASAAS_API_KEY, ASAAS_WEBHOOK_TOKEN e BILLING_ENABLED=true
+// forem cadastrados nos segredos da função. Ver docs/ASAAS.md.
 //
 // Ações (POST com JSON, usuário autenticado como DONO do estúdio):
 //   checkout   { period: 'mensal'|'anual', extras, billingType, cpfCnpj }  → cria cliente + assinatura e devolve o link de pagamento do Asaas
@@ -130,7 +131,12 @@ Deno.serve(async (req) => {
       const billingType = BILLING_TYPES.includes(String(body.billingType)) ? String(body.billingType) : 'UNDEFINED'
       const cpfCnpj = String(body.cpfCnpj ?? '').replace(/\D/g, '')
       if (cpfCnpj.length !== 11 && cpfCnpj.length !== 14) return json({ error: 'Informe um CPF ou CNPJ válido.' }, 400)
-      const { data: open } = await admin.from('subscriptions').select('id').eq('organization_id', orgId).in('status', ['pending', 'active', 'overdue']).maybeSingle()
+      const { data: open } = await admin.from('subscriptions').select('id, status').eq('organization_id', orgId).in('status', ['pending', 'active', 'overdue']).maybeSingle()
+      if (open?.status === 'pending') {
+        // Assinatura criada e ainda não paga: devolve o mesmo link de pagamento em vez de criar outra.
+        const { data: p } = await admin.from('billing_payments').select('invoice_url').eq('subscription_id', open.id).order('due_date', { ascending: true }).limit(1).maybeSingle()
+        if (p?.invoice_url) return json({ paymentUrl: p.invoice_url, value_cents: value })
+      }
       if (open) return json({ error: 'Este estúdio já tem uma assinatura em andamento.' }, 409)
       let { data: cust } = await admin.from('billing_customers').select('asaas_customer_id').eq('organization_id', orgId).eq('env', ENV).maybeSingle()
       if (!cust) {

@@ -1,6 +1,5 @@
 -- fokolab · cobrança recorrente (Asaas)
--- STATUS: PREPARADA, NÃO APLICADA. Fica em migrations_pending/ de propósito.
--- Aplicar só quando a conta Asaas (sandbox) estiver criada e o dono autorizar. Ver docs/ASAAS.md.
+-- Aplicada em 24/12/2026 junto com o teste grátis. organizations.access_status vem de 20261224000200_trial_access.sql.
 --
 -- Princípios:
 --  * status de PAGAMENTO (subscriptions.status / billing_payments.status) é separado do
@@ -8,10 +7,6 @@
 --  * eventos do webhook são idempotentes (billing_events.id = id do evento no Asaas);
 --  * nenhum dado de cartão é guardado aqui: o pagamento acontece na página segura do Asaas;
 --  * só o service role escreve; o dono do estúdio apenas lê o próprio histórico.
-
-alter table public.organizations
-  add column if not exists access_status text not null default 'active'
-    check (access_status in ('trial', 'active', 'past_due', 'suspended', 'canceled'));
 
 create table public.billing_customers (
   organization_id uuid primary key references public.organizations (id) on delete cascade,

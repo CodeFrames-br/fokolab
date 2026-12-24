@@ -1,7 +1,7 @@
 # Cobrança recorrente com Asaas — preparação
 
-**Status:** preparada, **não ativada**. Nenhuma cobrança real é criada, nenhuma tabela foi aplicada
-no banco e a função `billing` não foi publicada. O fluxo comercial atual (cadastro direto) continua igual.
+**Status (24/12/2026):** tabelas de cobrança aplicadas e função `billing` publicada, mas **inativa**: ela só cria cobranças
+depois que os segredos abaixo forem cadastrados. Fluxo: teste grátis de 3 dias → tela de assinatura (/app/assinatura) → página de pagamento do Asaas → webhook libera o acesso.
 
 ## Fluxo previsto
 Escolha do plano → Cadastro → Pagamento (página segura do Asaas) → Confirmação (webhook) →

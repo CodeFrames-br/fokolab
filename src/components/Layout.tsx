@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { hasAccess, trialDaysLeft } from '../lib/domain'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Sun, CalendarDays, Bell, Target, FileText, Users, FileSignature, FolderKanban, Clapperboard,
@@ -110,7 +111,10 @@ export default function Layout() {
 
       <div>
         <header className="topbar"><div className="brand">foko<span>lab</span></div><span className="avatar">{initial(profile?.full_name)}</span></header>
-        <main className="main"><Outlet /></main>
+        <main className="main">
+          <TrialBar />
+          {hasAccess(org) || loc.pathname.startsWith('/app/assinatura') || loc.pathname.startsWith('/app/ajustes') ? <Outlet /> : <Paywall />}
+        </main>
       </div>
 
       <nav className="tabbar" aria-label="Atalhos">
@@ -140,6 +144,30 @@ export default function Layout() {
           <button className="item link" style={{ width: '100%', border: 0, background: 'none', color: 'var(--bad)' }} onClick={() => supabase.auth.signOut()}><LogOut style={{ width: 20, height: 20 }} /><span>Sair</span></button>
         </div>
       </Sheet>
+    </div>
+  )
+}
+
+function TrialBar() {
+  const { org, isOwner } = useSession()
+  const days = trialDaysLeft(org)
+  if (days === null || !hasAccess(org)) return null
+  return (
+    <div className="trial-bar" role="status">
+      <span>{days <= 1 ? 'Último dia do seu teste grátis.' : `Teste grátis: faltam ${days} dias.`} Tudo está liberado até lá.</span>
+      {isOwner ? <Link className="btn primary sm" to="/app/assinatura">Assinar agora</Link> : <span className="small muted">Fale com o responsável pelo estúdio para continuar depois do teste.</span>}
+    </div>
+  )
+}
+
+function Paywall() {
+  const { org, isOwner } = useSession()
+  const ended = org?.access_status === 'trial'
+  return (
+    <div className="paywall">
+      <h1>{ended ? 'Seu teste grátis terminou.' : 'Seu acesso está pausado.'}</h1>
+      <p className="muted">{ended ? 'Esperamos que o fokolab tenha ajudado. Assine para continuar de onde parou: tudo o que você cadastrou continua guardado.' : 'Não identificamos o pagamento da assinatura. Regularize para voltar a usar: seus dados continuam guardados.'}</p>
+      {isOwner ? <Link className="btn primary lg" to="/app/assinatura">Escolher meu plano</Link> : <p>Peça ao responsável pelo estúdio para assinar o fokolab.</p>}
     </div>
   )
 }

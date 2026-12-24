@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useState, type FormEvent } from 'react'
 import { Moon, Sun, MonitorSmartphone } from 'lucide-react'
 import { supabase, teamAuth } from '../lib/supabase'
@@ -69,7 +70,7 @@ export default function Settings() {
 
         <div className="group-title">Plano</div>
         <div className="group">
-          <div className="item"><span className="grow"><b style={{ fontWeight: 600 }}>{PLAN.name} · tudo incluído</b><span className="sub" style={{ display: 'block' }}>{reais(PLAN.monthlyCents)}/mês ou {reais(PLAN.annualCents)}/ano · acesso de equipe {reais(SEAT.priceCents)}/mês cada</span></span></div>
+          <div className="item"><Link className="btn" to="/app/assinatura" style={{ order: 2 }}>Assinatura</Link><span className="grow"><b style={{ fontWeight: 600 }}>{PLAN.name} · tudo incluído</b><span className="sub" style={{ display: 'block' }}>{reais(PLAN.monthlyCents)}/mês ou {reais(PLAN.annualCents)}/ano · acesso de equipe {reais(SEAT.priceCents)}/mês cada</span></span></div>
         </div>
 
         <div className="group-title">Equipe · {staff.length} de {org.max_staff} acessos extras</div>

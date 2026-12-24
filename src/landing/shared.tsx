@@ -2,8 +2,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
-  ANNUAL_OFF_PCT, ANNUAL_PER_MONTH, ANNUAL_SAVING, BRAND, FEATURE_GROUPS, FEATURES, INSTITUTIONAL_VIDEO, LINKS, PLAN, SEAT,
-  clampExtras, periodTotal, publishedFaq, reais, type Period,
+  ANNUAL_OFF_PCT, ANNUAL_PER_MONTH, ANNUAL_SAVING, BRAND, CTA, FEATURE_GROUPS, FEATURES, INSTITUTIONAL_VIDEO, LINKS, PLAN, SEAT,
+  clampExtras, periodTotal, publishedFaq, reais, TRIAL_DAYS, type Period,
 } from '../config/commercial'
 import { SEGMENTS } from '../config/segments'
 import { PHOTOS, photoSrcSet, photoUrl, type PhotoKey } from '../config/photos'
@@ -12,6 +12,16 @@ import { Calendar, Clients, Finance, Frame, Overview, Production, Team } from '.
 
 export const Arrow = () => <span className="arrow" aria-hidden="true">↗</span>
 export const Soon = () => <span className="soon">Em breve</span>
+
+/** Botão principal de conversão: leva ao cadastro do teste grátis. */
+export function TryCta({ origem, segment, note = true, variant = 'primary', className = '' }: { origem: string; segment?: string; note?: boolean; variant?: 'primary' | 'ink'; className?: string }) {
+  return (
+    <div className={'try ' + className}>
+      <Link to={signupHref('mensal', 0, segment)} className={'btn btn-' + variant} onClick={() => track('cta_comecar', { origem, segmento: segment })}>{CTA.label} <Arrow /></Link>
+      {note && <span className="try-note">{CTA.note}</span>}
+    </div>
+  )
+}
 
 /* ───────── Campanha e preferência de segmento (só na sessão) ───────── */
 import { campaign } from '../lib/campaign'
@@ -133,7 +143,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
         <div className="dm-nav">
           <button className="btn btn-ghost" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0}>Voltar</button>
           {i < last ? <button className="btn btn-primary" onClick={() => setI(i + 1)}>Avançar <Arrow /></button>
-            : <a href="#planos" className="btn btn-primary" onClick={onClose}>Ver planos <Arrow /></a>}
+            : <Link to={signupHref()} className="btn btn-primary" onClick={() => { track('cta_comecar', { origem: 'demo' }); onClose() }}>{CTA.label} <Arrow /></Link>}
         </div>
         <p className="demo-note" style={{ textAlign: 'center', marginTop: 8 }}>Dados fictícios. Use as setas do teclado para navegar.</p>
       </div>
@@ -201,7 +211,7 @@ export function Header({ home = false, solidAlways = false }: { home?: boolean; 
         </nav>
         <div className="right">
           <Link to={LINKS.login} className="enter">Entrar</Link>
-          <a href={local('planos')} className="btn btn-primary btn-sm" onClick={() => track('cta_comecar', { origem: 'header' })}>Começar agora <Arrow /></a>
+          <Link to={signupHref()} className="btn btn-primary btn-sm" onClick={() => track('cta_comecar', { origem: 'header' })}>{CTA.label} <Arrow /></Link>
           <button className="lp-burger" aria-label="Abrir menu" aria-expanded={mobile} onClick={() => setMobile(true)}><span /><span /></button>
         </div>
       </div>
@@ -221,7 +231,7 @@ export function Header({ home = false, solidAlways = false }: { home?: boolean; 
           </nav>
           <div className="cta-row">
             <Link to={LINKS.login} className="btn btn-ghost">Entrar</Link>
-            <a href={local('planos')} className="btn btn-primary" onClick={() => { go(); track('cta_comecar', { origem: 'menu' }) }}>Começar agora <Arrow /></a>
+            <Link to={signupHref()} className="btn btn-primary" onClick={() => { go(); track('cta_comecar', { origem: 'menu' }) }}>{CTA.label} <Arrow /></Link>
           </div>
         </div>
       )}
@@ -256,7 +266,7 @@ export function Pricing() {
       <div className="wrap">
         <p className="eyebrow rv">Plano</p>
         <h2 className="h2 rv" id="pl-t">Um plano.<br />Tudo incluído.</h2>
-        <p className="lead rv d1">Sem módulos e sem escolher o que fica de fora. Comercial, produção, conteúdo, equipe e financeiro no mesmo lugar.</p>
+        <p className="lead rv d1">Sem módulos e sem escolher o que fica de fora. Experimente tudo por {TRIAL_DAYS} dias grátis e só depois escolha mensal ou anual.</p>
         <div className="seg-lp period rv" role="radiogroup" aria-label="Período de cobrança">
           {(['mensal', 'anual'] as Period[]).map((x) => (
             <button key={x} role="radio" aria-checked={period === x} aria-pressed={period === x} onClick={() => { setPeriod(x); track('plan_selected', { periodo: x, origem: 'planos' }) }}>
@@ -266,12 +276,13 @@ export function Pricing() {
         </div>
         <div className="one-plan rv">
           <div className="plan hl">
-            <div className="tag">{period === 'anual' ? `Economize ${reais(ANNUAL_SAVING)} por ano` : 'Tudo incluído'}</div>
+            <div className="tag">{CTA.note} {period === 'anual' ? `Economize ${reais(ANNUAL_SAVING)} por ano.` : 'Tudo incluído.'}</div>
             <h3>{PLAN.name}</h3>
             <p className="aud">{PLAN.audience}</p>
             <div className="price">{reais(period === 'anual' ? PLAN.annualCents : PLAN.monthlyCents)}<small className="per"> {per}</small></div>
             <p className="aud strong">{period === 'anual' ? `Equivale a ${reais(ANNUAL_PER_MONTH)} por mês, pago uma vez por ano.` : `Ou ${reais(PLAN.annualCents)} por ano no plano anual.`}</p>
             <ul>{PLAN.includes.map((i) => <li key={i}>{i}</li>)}</ul>
+            <Link to={signupHref(period)} className="btn btn-primary" onClick={() => track('plan_selected', { periodo: period, origem: 'card' })}>{CTA.label} <Arrow /></Link>
           </div>
           <div className="sim-sum" aria-live="polite" aria-labelledby="sim-t">
             <h3 className="h3" id="sim-t" style={{ color: '#fff', marginBottom: 8 }}>Monte seu fokolab.</h3>
@@ -284,8 +295,8 @@ export function Pricing() {
             </div>
             {extras > 0 && <div><span>{extras} {extras === 1 ? 'acesso adicional' : 'acessos adicionais'}</span><b>{reais(extras * seatLine)}{per}</b></div>}
             <div className="tot"><span>Total</span><b>{reais(periodTotal(period, extras))}{per}</b></div>
-            <Link to={signupHref(period, extras)} className="btn btn-primary" onClick={() => track('plan_selected', { periodo: period, extras, origem: 'simulador_cta' })}>Continuar com este plano <Arrow /></Link>
-            <small>O acesso do dono está incluído. O valor final é confirmado no momento da contratação.</small>
+            <Link to={signupHref(period, extras)} className="btn btn-primary" onClick={() => track('plan_selected', { periodo: period, extras, origem: 'simulador_cta' })}>{CTA.label} <Arrow /></Link>
+            <small>{CTA.note} Você só escolhe e paga no fim do teste. O acesso do dono está incluído.</small>
           </div>
         </div>
         <details className="compare">
@@ -337,14 +348,17 @@ export function Faq({ extra = [] }: { extra?: [string, string][] }) {
     <section className="paper" id="duvidas" aria-labelledby="faq-t">
       <div className="wrap faq-grid">
         <h2 className="h2 rv" id="faq-t">Ainda tem dúvidas?</h2>
-        <div className="faq">{items.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
+        <div>
+          <div className="faq">{items.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
+          <TryCta origem="faq" variant="ink" className="rv" />
+        </div>
       </div>
     </section>
   )
 }
 
 /* ───────── Manifesto ───────── */
-export function Manifesto({ ctaHref = '#planos' }: { ctaHref?: string }) {
+export function Manifesto({ ctaHref = signupHref() }: { ctaHref?: string }) {
   return (
     <section className="dark manifesto" aria-labelledby="man-t">
       <Photo k="manifesto" className="bg" />
@@ -358,7 +372,7 @@ export function Manifesto({ ctaHref = '#planos' }: { ctaHref?: string }) {
           <p className="lines">Criamos o fokolab para devolver esse espaço a você.</p>
         </div>
         <h2 className="h1 rv" id="man-t" style={{ marginTop: 56 }}>Volte a focar<br />no que você <span className="accent">ama.</span></h2>
-        <div className="cta-row rv"><a href={ctaHref} className="btn btn-primary" onClick={() => track('cta_comecar', { origem: 'manifesto' })}>Começar agora <Arrow /></a></div>
+        <div className="cta-row rv" style={{ alignItems: 'center' }}><Link to={ctaHref} className="btn btn-primary" onClick={() => track('cta_comecar', { origem: 'manifesto' })}>{CTA.label} <Arrow /></Link><span className="try-note">{CTA.note}</span></div>
       </div>
     </section>
   )
@@ -386,7 +400,7 @@ export function Footer({ home = false }: { home?: boolean }) {
 }
 
 /* ───────── CTA fixo no celular ───────── */
-export function MobileCta({ href = '#planos', label = 'Começar agora' }: { href?: string; label?: string }) {
+export function MobileCta({ href = signupHref(), label = CTA.label }: { href?: string; label?: string }) {
   const [show, setShow] = useState(false)
   useEffect(() => {
     let footVisible = false
@@ -403,7 +417,7 @@ export function MobileCta({ href = '#planos', label = 'Começar agora' }: { href
   }, [])
   return (
     <div className={'m-cta' + (show ? ' on' : '')} aria-hidden={!show}>
-      <a href={href} className="btn btn-primary" tabIndex={show ? 0 : -1} onClick={() => track('cta_comecar', { origem: 'cta_fixo' })}>{label} <Arrow /></a>
+      <Link to={href} className="btn btn-primary" tabIndex={show ? 0 : -1} onClick={() => track('cta_comecar', { origem: 'cta_fixo' })}>{label} <Arrow /></Link>
     </div>
   )
 }

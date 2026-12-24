@@ -655,3 +655,10 @@
 .su-period { display: inline-flex; background: rgba(255,255,255,.06); border-radius: 999px; padding: 4px; margin: 16px 0 4px; }
 .lp .su-period button { border: 0; background: none; color: #a1a1a6; padding: 8px 18px; border-radius: 999px; font-size: 14px; }
 .lp .su-period button[aria-checked='true'] { background: #fff; color: var(--ink); }
+
+/* CTA "Quero experimentar" */
+.lp .try { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 40px; }
+.lp .try-note { font-size: 14px; color: var(--grey); }
+.lp .dark .try-note, .lp .story .try-note, .lp .lp-hero .try-note, .lp .seg-hero .try-note, .lp .manifesto .try-note, .lp .sim-sum .try-note { color: #a1a1a6; }
+.lp .notes .try { margin-top: 24px; }
+.one-plan .plan .btn { margin-top: auto; }
