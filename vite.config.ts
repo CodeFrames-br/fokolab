@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { SEGMENTS } from './src/config/segments'
 import { PHOTOS } from './src/config/photos'
-import { BRAND, PLANS } from './src/config/commercial'
+import { BRAND, PLAN } from './src/config/commercial'
 
 // Gera um HTML próprio para cada página pública (title, description, canonical, Open Graph e um
 // conteúdo inicial legível por buscadores e por prévias de link, que não executam JavaScript).
@@ -19,7 +19,7 @@ const pages: Page[] = [
     title: 'Fokolab — Gestão para agências, fotógrafos e estúdios',
     desc: 'Seu negócio em foco. A plataforma de gestão para quem vive de criar: clientes, CRM, orçamentos, projetos, produção, equipe e financeiro em um só lugar.',
     h1: 'Seu negócio em foco.',
-    body: [BRAND.signature, 'Do primeiro orçamento à última entrega. Organize clientes, projetos, produções, equipe e finanças com uma visão completa do seu negócio.', ...PLANS.map((p) => `${p.name}: ${p.desc} R$ ${((p.monthlyCents ?? 0) / 100).toFixed(0)}/mês.`)],
+    body: [BRAND.signature, 'Do primeiro orçamento à última entrega. Organize clientes, projetos, produções, equipe e finanças com uma visão completa do seu negócio.', `${PLAN.desc} R$ ${(PLAN.monthlyCents / 100).toFixed(2).replace('.', ',')} por mês ou R$ ${(PLAN.annualCents / 100).toFixed(2).replace('.', ',')} por ano.`],
   },
   ...SEGMENTS.map((s) => ({
     path: '/' + s.slug, index: true, title: s.seoTitle, desc: s.seoDesc, h1: s.headline.replace('\n', ' '),

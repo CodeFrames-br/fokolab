@@ -2,7 +2,7 @@
 import { useEffect } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import './landing.css'
-import { PLANS, featuresFor } from '../config/commercial'
+import { PLAN, featureNames, reais } from '../config/commercial'
 import { segmentBySlug } from '../config/segments'
 import { track } from '../lib/track'
 import { Finance, Frame, Overview } from './Mock'
@@ -21,7 +21,7 @@ function SegHero({ slug }: { slug: string }) {
         <h1 className="h1 seg-h1 rv" id="seg-h1">{s.headline.split('\n').map((l, i) => <span key={i}>{l}<br /></span>)}</h1>
         <p className="lead rv d1">{s.sub}</p>
         <div className="cta-row rv d2">
-          <Link to={signupHref(s.plan, 0, s.slug)} className="btn btn-primary" onClick={() => track('plan_selected', { plano: s.plan, origem: 'hero_segmento', segmento: s.slug })}>{s.cta} <Arrow /></Link>
+          <Link to={signupHref('mensal', 0, s.slug)} className="btn btn-primary" onClick={() => track('plan_selected', { origem: 'hero_segmento', segmento: s.slug })}>{s.cta} <Arrow /></Link>
           <button className="btn btn-ghost" onClick={demo.open}>Ver demonstração</button>
         </div>
       </div>
@@ -41,8 +41,7 @@ export default function SegmentPage() {
   }, [s])
   useReveal([slug])
   if (!s) return <Navigate to="/" replace />
-  const plan = PLANS.find((p) => p.slug === s.plan)!
-  const feats = featuresFor(s.plan).filter((f) => s.priorities.includes(f.name))
+  const feats = s.priorities.filter((n) => featureNames().includes(n))
   return (
     <DemoProvider>
       <div className="lp">
@@ -80,7 +79,7 @@ export default function SegmentPage() {
             <div className="wrap">
               <p className="eyebrow rv">O que mais vai ajudar você</p>
               <h2 className="h2 rv" id="rec-t">Feito para o jeito<br />que você trabalha.</h2>
-              <ul className="prio">{feats.map((f, i) => <li key={f.name} className="rv"><span>{String(i + 1).padStart(2, '0')}</span>{f.name}</li>)}</ul>
+              <ul className="prio">{feats.map((f, i) => <li key={f} className="rv"><span>{String(i + 1).padStart(2, '0')}</span>{f}</li>)}</ul>
               <p className="eyebrow rv" style={{ marginTop: 72 }}>Jornada de trabalho</p>
               <Journey steps={s.journey} light />
             </div>
@@ -101,22 +100,22 @@ export default function SegmentPage() {
           <section className="paper" aria-labelledby="plan-t">
             <div className="wrap rec-band">
               <div>
-                <p className="eyebrow rv">Plano recomendado</p>
-                <h2 className="h2 rv" id="plan-t">{plan.name}</h2>
-                <p className="lead rv d1">{plan.desc}</p>
+                <p className="eyebrow rv">Tudo incluído</p>
+                <h2 className="h2 rv" id="plan-t">{reais(PLAN.monthlyCents)} por mês.</h2>
+                <p className="lead rv d1">Ou {reais(PLAN.annualCents)} por ano. Um plano com tudo o que o fokolab tem, sem módulos.</p>
               </div>
-              <div className="cta-row rv"><Link to={signupHref(s.plan, 0, s.slug)} className="btn btn-primary" onClick={() => track('plan_selected', { plano: s.plan, origem: 'recomendado', segmento: s.slug })}>Começar com o {plan.short} <Arrow /></Link></div>
+              <div className="cta-row rv"><Link to={signupHref('mensal', 0, s.slug)} className="btn btn-primary" onClick={() => track('plan_selected', { origem: 'recomendado', segmento: s.slug })}>Começar agora <Arrow /></Link></div>
             </div>
           </section>
 
-          <Pricing recommended={s.plan} />
+          <Pricing />
           <Security />
           <Faq extra={s.faq} />
-          <Manifesto ctaHref={signupHref(s.plan, 0, s.slug)} />
+          <Manifesto ctaHref={signupHref('mensal', 0, s.slug)} />
           <div className="m-cta-space" aria-hidden="true" />
         </main>
         <Footer />
-        <MobileCta href={signupHref(s.plan, 0, s.slug)} label={s.cta} />
+        <MobileCta href={signupHref('mensal', 0, s.slug)} label={s.cta} />
       </div>
     </DemoProvider>
   )

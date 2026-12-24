@@ -2,9 +2,9 @@
 // STATUS: PREPARADA, NÃO PUBLICADA. Ver docs/ASAAS.md antes de fazer deploy.
 //
 // Ações (POST com JSON, usuário autenticado como DONO do estúdio):
-//   checkout   { plan, extras, billingType, cpfCnpj }  → cria cliente + assinatura e devolve o link de pagamento do Asaas
+//   checkout   { period: 'mensal'|'anual', extras, billingType, cpfCnpj }  → cria cliente + assinatura e devolve o link de pagamento do Asaas
 //   status     {}                                      → assinatura atual e histórico de cobranças
-//   change     { plan, extras }                        → altera o valor da assinatura (cobranças futuras)
+//   change     { period, extras }                      → altera período/valor da assinatura (cobranças futuras)
 //   cancel     {}                                      → cancela a assinatura no Asaas
 // Webhook (POST do Asaas com header asaas-access-token): ?webhook=1
 //
@@ -24,9 +24,11 @@ const ENABLED = Deno.env.get('BILLING_ENABLED') === 'true'
 const SITE = Deno.env.get('PUBLIC_SITE_URL') ?? 'https://fokolab.com.br'
 
 // Espelho de src/config/commercial.ts. Altere os dois juntos.
-const PRICES: Record<string, number> = { conteudo: 14900, casamento: 14900, completo: 17900 }
-const NAMES: Record<string, string> = { conteudo: 'fokolab Agency', casamento: 'fokolab Studio', completo: 'fokolab All' }
-const SEAT_CENTS = 2900
+// Plano único: tudo incluído. Mensal ou anual; acessos de equipe cobrados à parte.
+const PLAN_ID = 'completo'
+const MONTHLY_CENTS = 8990
+const ANNUAL_CENTS = 80000
+const SEAT_CENTS = 1990
 const SEAT_MAX = 2
 const BILLING_TYPES = ['CREDIT_CARD', 'PIX', 'BOLETO', 'UNDEFINED']
 
@@ -34,7 +36,8 @@ const cors = { 'Access-Control-Allow-Origin': SITE, 'Access-Control-Allow-Header
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } })
 
-const price = (plan: string, extras: number) => (PRICES[plan] ?? 0) + Math.max(0, Math.min(SEAT_MAX, Math.floor(extras))) * SEAT_CENTS
+const clampSeats = (n: unknown) => Math.max(0, Math.min(SEAT_MAX, Math.floor(Number(n) || 0)))
+const price = (period: string, extras: number) => (period === 'anual' ? ANNUAL_CENTS + clampSeats(extras) * SEAT_CENTS * 12 : MONTHLY_CENTS + clampSeats(extras) * SEAT_CENTS)
 const toReais = (c: number) => Math.round(c) / 100
 
 async function asaas<T = Record<string, unknown>>(path: string, init: RequestInit = {}): Promise<T> {
@@ -116,11 +119,12 @@ Deno.serve(async (req) => {
 
     if (!ENABLED) return json({ error: 'A contratação online ainda não está disponível.' }, 503)
 
-    const plan = String(body.plan ?? '')
-    const extras = Math.max(0, Math.min(SEAT_MAX, Math.floor(Number(body.extras) || 0)))
-    if (action !== 'cancel' && !PRICES[plan]) return json({ error: 'Plano inválido.' }, 400)
-    const value = price(plan, extras)
-    const description = `${NAMES[plan] ?? 'fokolab'}${extras ? ` + ${extras} acesso(s) de equipe` : ''}`
+    const plan = PLAN_ID
+    const period = body.period === 'anual' ? 'anual' : 'mensal'
+    const cycle = period === 'anual' ? 'YEARLY' : 'MONTHLY'
+    const extras = clampSeats(body.extras)
+    const value = price(period, extras)
+    const description = `fokolab ${period}${extras ? ` + ${extras} acesso(s) de equipe` : ''}`
 
     if (action === 'checkout') {
       const billingType = BILLING_TYPES.includes(String(body.billingType)) ? String(body.billingType) : 'UNDEFINED'
@@ -136,8 +140,8 @@ Deno.serve(async (req) => {
         cust = { asaas_customer_id: c.id }
       }
       const nextDueDate = new Date(Date.now() + 864e5).toISOString().slice(0, 10)
-      const s = await asaas<{ id: string }>('/subscriptions', { method: 'POST', body: JSON.stringify({ customer: cust.asaas_customer_id, billingType, value: toReais(value), nextDueDate, cycle: 'MONTHLY', description, externalReference: orgId }) })
-      const { data: row } = await admin.from('subscriptions').insert({ organization_id: orgId, env: ENV, asaas_subscription_id: s.id, plan, extras, value_cents: value, billing_type: billingType, status: 'pending', next_due_date: nextDueDate }).select().single()
+      const s = await asaas<{ id: string }>('/subscriptions', { method: 'POST', body: JSON.stringify({ customer: cust.asaas_customer_id, billingType, value: toReais(value), nextDueDate, cycle, description, externalReference: orgId }) })
+      const { data: row } = await admin.from('subscriptions').insert({ organization_id: orgId, env: ENV, asaas_subscription_id: s.id, plan, extras, value_cents: value, billing_type: billingType, cycle, status: 'pending', next_due_date: nextDueDate }).select().single()
       const pays = await asaas<{ data: { id: string; invoiceUrl: string; value: number; status: string; dueDate: string }[] }>(`/subscriptions/${s.id}/payments`)
       const first = pays.data?.[0]
       if (first && row) await admin.from('billing_payments').upsert({ asaas_payment_id: first.id, organization_id: orgId, subscription_id: row.id, value_cents: Math.round(first.value * 100), status: first.status, billing_type: billingType, due_date: first.dueDate, invoice_url: first.invoiceUrl })
@@ -149,8 +153,8 @@ Deno.serve(async (req) => {
 
     if (action === 'change') {
       await asaas(`/subscriptions/${sub.asaas_subscription_id}`, { method: 'POST', body: JSON.stringify({ value: toReais(value), description, updatePendingPayments: true }) })
-      await admin.from('subscriptions').update({ plan, extras, value_cents: value }).eq('id', sub.id)
-      await admin.from('organizations').update({ plan }).eq('id', orgId)
+      await asaas(`/subscriptions/${sub.asaas_subscription_id}`, { method: 'POST', body: JSON.stringify({ cycle }) })
+      await admin.from('subscriptions').update({ extras, cycle, value_cents: value }).eq('id', sub.id)
       return json({ ok: true, value_cents: value })
     }
     if (action === 'cancel') {

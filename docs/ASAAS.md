@@ -24,7 +24,7 @@ Assinatura ativa → Acesso liberado (`organizations.access_status = 'active'`) 
 | `PUBLIC_SITE_URL` | `https://fokolab.com.br` | origem permitida (CORS) |
 
 ## Regras implementadas
-- Valor calculado **sempre no servidor** (`PRICES`, `SEAT_CENTS`, `SEAT_MAX` — espelho de `src/config/commercial.ts`; alterar os dois juntos).
+- Valor calculado **sempre no servidor** (`MONTHLY_CENTS`, `ANNUAL_CENTS`, `SEAT_CENTS`, `SEAT_MAX` — espelho de `src/config/commercial.ts`; alterar os dois juntos). Plano único, ciclo `MONTHLY` ou `YEARLY`.
 - Cartão pago na **página segura do Asaas** (`invoiceUrl`): nenhum dado de cartão ou CVV passa pelo fokolab.
 - Webhook autenticado pelo token, comparação em tempo constante, e **idempotente** (`billing_events.id` = id do evento).
 - Status de pagamento (assinatura/cobranças) **separado** do status de acesso à plataforma.

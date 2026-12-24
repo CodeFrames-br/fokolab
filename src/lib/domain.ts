@@ -1,16 +1,14 @@
 export type Plan = 'conteudo' | 'casamento' | 'completo'
 export type ProjectType = 'empresarial' | 'casamento' | 'outros'
 
-import { PLANS as COMMERCIAL } from '../config/commercial'
-export const PLANS: { id: Plan; name: string; desc: string }[] = COMMERCIAL.map((p) => ({ id: p.id, name: p.name, desc: p.desc }))
 
 export const PROJECT_TYPES: Record<ProjectType, { name: string; desc: string; eventType: string }> = {
   empresarial: { name: 'Empresarial', desc: 'Marcas, empresas e conteúdo para redes', eventType: 'Captação business' },
   casamento: { name: 'Casamento', desc: 'Casamentos, noivados e eventos', eventType: 'Captação casamento' },
   outros: { name: 'Outros', desc: 'Ensaios, estúdio e trabalhos avulsos', eventType: 'Outro' },
 }
-export const allowedTypes = (plan?: Plan): ProjectType[] =>
-  plan === 'conteudo' ? ['empresarial', 'outros'] : plan === 'casamento' ? ['casamento', 'outros'] : ['empresarial', 'casamento', 'outros']
+// Plano único: todos os tipos de projeto ficam disponíveis para qualquer estúdio.
+export const allowedTypes = (_plan?: Plan): ProjectType[] => ['empresarial', 'casamento', 'outros']
 
 export const EVENT_TYPES: { name: string; color: string }[] = [
   { name: 'Captação business', color: 'var(--t-business)' },

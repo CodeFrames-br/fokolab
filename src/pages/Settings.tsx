@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Moon, Sun, MonitorSmartphone } from 'lucide-react'
 import { supabase, teamAuth } from '../lib/supabase'
 import { useSession } from '../lib/session'
-import { PLANS, type Plan } from '../lib/domain'
+import { PLAN, SEAT, reais } from '../config/commercial'
 import { applyTheme, savedTheme, type Theme } from '../lib/theme'
 import { brl, initial } from '../lib/format'
 import { useToast } from '../lib/toast'
@@ -68,16 +68,8 @@ export default function Settings() {
         </form>
 
         <div className="group-title">Plano</div>
-        <div className="stack">
-          {PLANS.map((p) => (
-            <button key={p.id} className="plan-card" aria-pressed={org.plan === p.id}
-              onClick={() => go(async () => { const r = await supabase.from('organizations').update({ plan: p.id as Plan }).eq('id', org.id); if (r.error) throw r.error }, `Plano ${p.name} ativado.`)}>
-              <span className="dot" style={{ background: org.plan === p.id ? 'var(--accent)' : 'var(--fill)' }} />
-              <span><b style={{ fontWeight: 600 }}>{p.name}</b><br /><span className="small muted">{p.desc}</span></span>
-              <span className="price">{brl(org.plan_prices?.[p.id])}<span className="small muted">/mês</span></span>
-            </button>
-          ))}
-          <p className="small muted">O plano define quais tipos de projeto aparecem: Conteúdo (Empresarial e Outros), Casamento (Casamento e Outros) ou Completo (todos).</p>
+        <div className="group">
+          <div className="item"><span className="grow"><b style={{ fontWeight: 600 }}>{PLAN.name} · tudo incluído</b><span className="sub" style={{ display: 'block' }}>{reais(PLAN.monthlyCents)}/mês ou {reais(PLAN.annualCents)}/ano · acesso de equipe {reais(SEAT.priceCents)}/mês cada</span></span></div>
         </div>
 
         <div className="group-title">Equipe · {staff.length} de {org.max_staff} acessos extras</div>
@@ -89,7 +81,7 @@ export default function Settings() {
             <div key={m.user_id}>
               <div className="item">
                 <span className="avatar">{initial(m.profile?.full_name)}</span>
-                <span className="grow">{m.profile?.full_name}<span className="sub" style={{ display: 'block' }}>{m.profile?.email} · {m.status === 'active' ? 'Ativo' : 'Desativado'} · {brl(org.seat_price_cents)}/mês</span></span>
+                <span className="grow">{m.profile?.full_name}<span className="sub" style={{ display: 'block' }}>{m.profile?.email} · {m.status === 'active' ? 'Ativo' : 'Desativado'} · {brl(SEAT.priceCents)}/mês</span></span>
                 <button className="btn" onClick={() => setAsk(ask === m.user_id ? null : m.user_id)}>Gerenciar</button>
               </div>
               {ask === m.user_id && <ManageMember id={m.user_id} active={m.status === 'active'} go={go} done={() => setAsk(null)} />}
@@ -102,7 +94,7 @@ export default function Settings() {
             <label className="field">Nome<input className="input" value={nm.full_name} onChange={(e) => setNm({ ...nm, full_name: e.target.value })} required /></label>
             <label className="field">E-mail<input className="input" type="email" autoCapitalize="none" value={nm.email} onChange={(e) => setNm({ ...nm, email: e.target.value })} required /></label>
             <label className="field">Senha inicial (mínimo 8)<input className="input" type="password" value={nm.password} onChange={(e) => setNm({ ...nm, password: e.target.value })} required minLength={8} autoComplete="new-password" /></label>
-            <div className="full row wrap"><button className="btn primary">Criar acesso</button><span className="small muted">Cada acesso extra custa {brl(org.seat_price_cents)}/mês. A pessoa entra com esse e-mail e senha e pode trocar a senha depois. A equipe não vê Orçamentos, valores nem Financeiro.</span></div>
+            <div className="full row wrap"><button className="btn primary">Criar acesso</button><span className="small muted">Cada acesso extra custa {brl(SEAT.priceCents)}/mês. A pessoa entra com esse e-mail e senha e pode trocar a senha depois. A equipe não vê Orçamentos, valores nem Financeiro.</span></div>
           </form>
         ) : <p className="small muted" style={{ margin: '10px 4px' }}>Limite de acessos extras atingido.</p>}
       </>)}

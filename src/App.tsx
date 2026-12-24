@@ -27,6 +27,8 @@ const Deliverables = lazy(() => import('./pages/Flow').then((m) => ({ default: m
 const Files = lazy(() => import('./pages/Flow').then((m) => ({ default: m.Files })))
 const PublicApproval = lazy(() => import('./pages/Flow').then((m) => ({ default: m.PublicApproval })))
 const Finance = lazy(() => import('./pages/Finance'))
+const ContentCalendar = lazy(() => import('./pages/ContentCalendar'))
+const Reports = lazy(() => import('./pages/Reports'))
 const PublicCharge = lazy(() => import('./pages/Finance').then((m) => ({ default: m.PublicCharge })))
 const Landing = lazy(() => import('./landing/Landing'))
 const SegmentPage = lazy(() => import('./landing/SegmentPage'))
@@ -74,6 +76,8 @@ function SystemApp() {
           <Route path="orcamentos" element={owner(<Suspense fallback={<Skeleton />}><Proposals /></Suspense>)} />
           <Route path="orcamentos/:id" element={owner(<Suspense fallback={<Skeleton />}><ProposalEditor /></Suspense>)} />
           <Route path="financeiro" element={owner(<Suspense fallback={<Skeleton />}><Finance /></Suspense>)} />
+          <Route path="relatorios" element={owner(<Suspense fallback={<Skeleton />}><Reports /></Suspense>)} />
+          <Route path="calendario" element={<Suspense fallback={<Skeleton />}><ContentCalendar /></Suspense>} />
           <Route path="*" element={<Navigate to="/app/hoje" replace />} />
         </Route>
       </Routes>

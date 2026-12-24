@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import './landing.css'
-import { BRAND, PLANS, featuresFor, type Slug } from '../config/commercial'
+import { BRAND, PLAN, featureNames, reais } from '../config/commercial'
 import { ALL_SEGMENT, PICKS, segmentBySlug, type Segment } from '../config/segments'
 import { track } from '../lib/track'
 import { Calendar, Commercial, Finance, FIN, Frame, INSIGHTS, Overview, PhoneToday, Production, Team, brl } from './Mock'
 import {
   Arrow, DemoProvider, Faq, Footer, Header, Journey, Manifesto, MobileCta, Photo, Pricing, Security,
-  captureCampaign, institutionalVideo, savePick, savedPick, signupHref, useDemo, useReveal, useSeo,
+  captureCampaign, institutionalVideo, savePick, savedPick, signupHref, useDemo, useReveal, useSeo, type SolutionId,
 } from './shared'
 
 const pickSegment = (id: string | null): Segment | null => {
@@ -44,8 +44,7 @@ function Hero({ seg }: { seg: Segment | null }) {
 /* 03 · O que você faz? */
 function Identify({ pick, setPick }: { pick: string | null; setPick: (id: string | null) => void }) {
   const seg = pickSegment(pick)
-  const plan = seg ? PLANS.find((p) => p.slug === seg.plan)! : null
-  const segFeatures = seg ? featuresFor(seg.plan).filter((f) => seg.priorities.includes(f.name)) : []
+  const segFeatures = seg ? seg.priorities.filter((n) => featureNames().includes(n)) : []
   return (
     <section className="white" id="para-voce" aria-labelledby="id-t">
       <div className="wrap">
@@ -57,7 +56,7 @@ function Identify({ pick, setPick }: { pick: string | null; setPick: (id: string
             <button key={p.id} role="radio" aria-checked={pick === p.id} onClick={() => setPick(pick === p.id ? null : p.id)}>{p.label}</button>
           ))}
         </div>
-        {seg && plan ? (
+        {seg ? (
           <div className="persona demo-swap" key={pick} aria-live="polite">
             <div className="persona-head">
               <Photo k={seg.photo} className="persona-ph" sizes="(max-width: 960px) 100vw, 50vw" />
@@ -72,15 +71,15 @@ function Identify({ pick, setPick }: { pick: string | null; setPick: (id: string
               <div className="focus-frame in"><Frame light active="Meu dia"><Overview kind={seg.kind} /></Frame><p className="demo-note">Dados fictícios, apenas para demonstração.</p></div>
               <div className="persona-side">
                 <h4>O que mais vai ajudar você</h4>
-                <ul className="feat">{segFeatures.map((f) => <li key={f.name}>{f.name}</li>)}</ul>
+                <ul className="feat">{segFeatures.map((f) => <li key={f}>{f}</li>)}</ul>
                 <h4>Projetos como os seus</h4>
                 <ul className="ex">{seg.examples.map(([t, d]) => <li key={t}><b>{t}</b><span>{d}</span></li>)}</ul>
                 <div className="rec-plan">
-                  <span>Plano recomendado</span>
-                  <b>{plan.name}</b>
+                  <span>Tudo incluído</span>
+                  <b>{reais(PLAN.monthlyCents)}<small style={{ fontSize: 16, color: '#a1a1a6' }}>/mês</small></b>
                   <p>{seg.money.title}</p>
                   <div className="cta-row" style={{ marginTop: 16 }}>
-                    <Link to={signupHref(plan.slug, 0, seg.slug || 'tudo')} className="btn btn-primary" onClick={() => track('plan_selected', { plano: plan.slug, origem: 'perfil', segmento: pick })}>{seg.cta} <Arrow /></Link>
+                    <Link to={signupHref('mensal', 0, seg.slug || 'tudo')} className="btn btn-primary" onClick={() => track('plan_selected', { origem: 'perfil', segmento: pick })}>{seg.cta} <Arrow /></Link>
                     {seg.slug && <Link to={'/' + seg.slug} className="btn btn-ghost">Ver página completa</Link>}
                   </div>
                 </div>
@@ -216,38 +215,40 @@ function DemoSection() {
 }
 
 /* 07 · Soluções */
-const SOL: Record<Slug, { tab: string; title: string; text: string; journey: string[]; benefits: string[]; cta: string; photo: 'reuniao' | 'casamento' | 'moda'; visual: JSX.Element }> = {
-  agency: { tab: 'Agency', title: 'Sua produção em foco.', text: 'Da primeira reunião com o cliente à aprovação do último conteúdo. Organize toda a rotina da sua agência.', journey: ['Cliente', 'Briefing', 'Planejamento', 'Roteiro', 'Gravação', 'Edição', 'Aprovação', 'Entrega'], benefits: ['Gestão de clientes', 'Produção de conteúdo', 'Briefings', 'Roteiros', 'Agenda de gravações', 'Tarefas e prazos', 'Gestão de equipe', 'Chat interno', 'Controle de entregas'], cta: 'Conhecer o Agency', photo: 'reuniao', visual: <Frame light active="Projetos"><Production /></Frame> },
-  studio: { tab: 'Studio', title: 'Cada história merece atenção. Cada detalhe também.', text: 'Um casamento pode ser fechado hoje e acontecer daqui a dois anos. Entre essas duas datas, existem dezenas de detalhes que precisam ser lembrados.', journey: ['Primeiro contato', 'Orçamento', 'Contrato', 'Parcelamentos', 'Pré-wedding', 'Briefing', 'Casamento', 'Pós-produção', 'Entrega'], benefits: ['Gestão de eventos', 'Agenda de ensaios', 'Questionário dos noivos', 'Cronograma do casamento', 'Controle de pagamentos', 'Equipe', 'Tarefas de pós-produção', 'Entregas'], cta: 'Conhecer o Studio', photo: 'casamento', visual: <Frame light active="Projetos"><Production wedding /></Frame> },
-  all: { tab: 'All', title: 'Dois universos. Uma gestão integrada.', text: 'Produza conteúdo para marcas durante a semana. Registre histórias nos finais de semana. Acompanhe tudo em um único lugar.', journey: ['Projeto empresarial', 'Casamento', 'Ensaio fotográfico', 'Gravação', 'Agenda compartilhada', 'Financeiro consolidado'], benefits: ['Tudo do Agency', 'Tudo do Studio', 'Agenda unificada', 'Financeiro consolidado', 'Uma equipe para as duas operações'], cta: 'Conhecer o fokolab completo', photo: 'moda', visual: <Frame light active="Agenda"><Calendar /></Frame> },
+const SOL: Record<SolutionId, { tab: string; title: string; text: string; journey: string[]; benefits: string[]; cta: string; photo: 'reuniao' | 'casamento' | 'moda'; visual: JSX.Element }> = {
+  conteudo: { tab: 'Conteúdo', title: 'Sua produção em foco.', text: 'Da primeira reunião com o cliente à aprovação do último conteúdo. Organize toda a rotina da sua agência.', journey: ['Cliente', 'Briefing', 'Planejamento', 'Roteiro', 'Gravação', 'Edição', 'Aprovação', 'Entrega'], benefits: ['Gestão de clientes', 'Produção de conteúdo', 'Briefings', 'Roteiros', 'Agenda de gravações', 'Tarefas e prazos', 'Gestão de equipe', 'Chat interno', 'Controle de entregas'], cta: 'Começar agora', photo: 'reuniao', visual: <Frame light active="Projetos"><Production /></Frame> },
+  fotografia: { tab: 'Fotografia e casamentos', title: 'Cada história merece atenção. Cada detalhe também.', text: 'Um casamento pode ser fechado hoje e acontecer daqui a dois anos. Entre essas duas datas, existem dezenas de detalhes que precisam ser lembrados.', journey: ['Primeiro contato', 'Orçamento', 'Contrato', 'Parcelamentos', 'Pré-wedding', 'Briefing', 'Casamento', 'Pós-produção', 'Entrega'], benefits: ['Gestão de eventos', 'Agenda de ensaios', 'Questionário dos noivos', 'Cronograma do casamento', 'Controle de pagamentos', 'Equipe', 'Tarefas de pós-produção', 'Entregas'], cta: 'Começar agora', photo: 'casamento', visual: <Frame light active="Projetos"><Production wedding /></Frame> },
+  tudo: { tab: 'Os dois', title: 'Dois universos. Uma gestão integrada.', text: 'Produza conteúdo para marcas durante a semana. Registre histórias nos finais de semana. Acompanhe tudo em um único lugar.', journey: ['Projeto empresarial', 'Casamento', 'Ensaio fotográfico', 'Gravação', 'Agenda compartilhada', 'Financeiro consolidado'], benefits: ['Conteúdo e casamentos na mesma conta', 'Calendário de conteúdo', 'Agenda unificada', 'Financeiro consolidado', 'Uma equipe para as duas operações'], cta: 'Começar agora', photo: 'moda', visual: <Frame light active="Agenda"><Calendar /></Frame> },
 }
-function Solutions({ preferred }: { preferred?: Slug }) {
-  const initial = (): Slug => { const h = location.hash.slice(1); return h === 'agency' || h === 'studio' || h === 'all' ? h : preferred ?? 'agency' }
-  const [s, setS] = useState<Slug>(initial)
+const SOL_IDS: SolutionId[] = ['conteudo', 'fotografia', 'tudo']
+const LEGACY_HASH: Record<string, SolutionId> = { agency: 'conteudo', creative: 'conteudo', studio: 'fotografia', all: 'tudo', one: 'tudo' }
+const fromHash = (): SolutionId | null => { const h = location.hash.slice(1); return (SOL_IDS as string[]).includes(h) ? (h as SolutionId) : LEGACY_HASH[h] ?? null }
+function Solutions({ preferred }: { preferred?: SolutionId }) {
+  const [s, setS] = useState<SolutionId>(() => fromHash() ?? preferred ?? 'conteudo')
   useEffect(() => { if (preferred) setS(preferred) }, [preferred])
   useEffect(() => {
-    const on = () => { const h = location.hash.slice(1); if (h === 'agency' || h === 'studio' || h === 'all') setS(h) }
+    const on = () => { const h = fromHash(); if (h) setS(h) }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
-  const sol = SOL[s], plan = PLANS.find((p) => p.slug === s)!
+  const sol = SOL[s]
   return (
     <section className="white" id="solucoes" aria-labelledby="sol-t">
-      <span id="agency" className="anchor" /><span id="studio" className="anchor" /><span id="all" className="anchor" />
+      <span id="conteudo" className="anchor" /><span id="fotografia" className="anchor" /><span id="tudo" className="anchor" /><span id="agency" className="anchor" /><span id="studio" className="anchor" /><span id="all" className="anchor" />
       <div className="wrap">
         <p className="eyebrow rv">Soluções</p>
-        <h2 className="h2 rv" id="sol-t">Diferentes formas de criar.<br />Um fokolab para cada uma delas.</h2>
+        <h2 className="h2 rv" id="sol-t">Diferentes formas de criar.<br />Um fokolab para todas elas.</h2>
         <div className="seg-lp" role="tablist" aria-label="Soluções">
-          {(Object.keys(SOL) as Slug[]).map((k) => <button key={k} role="tab" aria-selected={s === k} aria-pressed={s === k} onClick={() => { setS(k); history.replaceState(null, '', '#' + k) }}>fokolab {SOL[k].tab}</button>)}
+          {SOL_IDS.map((k) => <button key={k} role="tab" aria-selected={s === k} aria-pressed={s === k} onClick={() => { setS(k); history.replaceState(null, '', '#' + k) }}>{SOL[k].tab}</button>)}
         </div>
         <div className="sol demo-swap" key={s}>
           <div>
-            <p className="eyebrow">{plan.name}</p>
+            <p className="eyebrow">Tudo no mesmo plano</p>
             <h3 className="h2" style={{ fontSize: 'clamp(34px, 4.4vw, 58px)' }}>{sol.title}</h3>
             <p className="lead2">{sol.text}</p>
             <Journey steps={sol.journey} light />
             <ul className="feat">{sol.benefits.map((b) => <li key={b}>{b}</li>)}</ul>
-            <div className="cta-row"><Link to={signupHref(s)} className="btn btn-ink" onClick={() => track('plan_selected', { plano: s, origem: 'solucoes' })}>{sol.cta} <Arrow /></Link></div>
+            <div className="cta-row"><Link to={signupHref()} className="btn btn-ink" onClick={() => track('plan_selected', { uso: s, origem: 'solucoes' })}>{sol.cta} <Arrow /></Link></div>
           </div>
           <div className="sol-visual">
             <Photo k={sol.photo} className="sol-ph" sizes="(max-width: 960px) 100vw, 50vw" />
@@ -370,19 +371,19 @@ export default function Landing() {
           <Pain />
           <Vision />
           <DemoSection />
-          <Solutions preferred={seg?.plan} />
+          <Solutions preferred={seg ? (seg.kind === 'agency' ? 'conteudo' : seg.kind === 'studio' ? 'fotografia' : 'tudo') : undefined} />
           <Money />
           <TeamSection />
           <WorkJourney />
           <Story />
-          <Pricing recommended={seg?.plan} />
+          <Pricing />
           <Security />
           <Faq extra={seg?.faq} />
           <Manifesto />
           <div className="m-cta-space" aria-hidden="true" />
         </main>
         <Footer home />
-        <MobileCta href={seg ? signupHref(seg.plan, 0, seg.slug || 'tudo') : '#planos'} />
+        <MobileCta href={seg ? signupHref('mensal', 0, seg.slug || 'tudo') : '#planos'} />
       </div>
     </DemoProvider>
   )

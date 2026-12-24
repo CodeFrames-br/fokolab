@@ -2,8 +2,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
-  ALL_DIFF, ALL_SAVING, BRAND, FEATURE_GROUPS, FEATURES, INSTITUTIONAL_VIDEO, LINKS, PLANS, SEAT,
-  clampExtras, monthlyTotal, publishedFaq, reais, type Avail, type Slug,
+  ANNUAL_OFF_PCT, ANNUAL_PER_MONTH, ANNUAL_SAVING, BRAND, FEATURE_GROUPS, FEATURES, INSTITUTIONAL_VIDEO, LINKS, PLAN, SEAT,
+  clampExtras, periodTotal, publishedFaq, reais, type Period,
 } from '../config/commercial'
 import { SEGMENTS } from '../config/segments'
 import { PHOTOS, photoSrcSet, photoUrl, type PhotoKey } from '../config/photos'
@@ -17,15 +17,23 @@ export const Soon = () => <span className="soon">Em breve</span>
 import { campaign } from '../lib/campaign'
 export { captureCampaign, campaign, savedPick, savePick } from '../lib/campaign'
 
-export function signupHref(plan?: Slug, extras = 0, segment?: string) {
+export function signupHref(period?: Period, extras = 0, segment?: string) {
   const sp = new URLSearchParams()
-  if (plan) sp.set('plano', plan)
+  if (period === 'anual') sp.set('periodo', 'anual')
   if (clampExtras(extras)) sp.set('extras', String(clampExtras(extras)))
   if (segment) sp.set('segmento', segment)
   Object.entries(campaign()).forEach(([k, v]) => sp.set(k, v))
   const q = sp.toString()
   return LINKS.signup + (q ? '?' + q : '')
 }
+
+// Formas de uso (antes eram planos separados). Hoje todas estão no mesmo plano.
+export const SOLUTIONS = [
+  { id: 'conteudo', name: 'Para quem cria conteúdo', desc: 'Agências, produtoras, designers, social medias e videomakers.' },
+  { id: 'fotografia', name: 'Para quem registra histórias', desc: 'Fotógrafos, filmmakers de casamento e estúdios.' },
+  { id: 'tudo', name: 'Para quem faz os dois', desc: 'Conteúdo e casamentos na mesma conta.' },
+] as const
+export type SolutionId = (typeof SOLUTIONS)[number]['id']
 
 /* ───────── Revelação por foco ───────── */
 export function useReveal(deps: unknown[] = []) {
@@ -106,17 +114,18 @@ function DemoModal({ onClose }: { onClose: () => void }) {
         </div>
         <div className="dm-body demo-swap" key={i}>
           <div className="dm-copy">
-            <h2 className="h3" id="demo-title">{step ? step.t : 'Conheça os planos'}</h2>
-            <p>{step ? step.s : 'Escolha o módulo que combina com o seu trabalho. Todos os dados desta demonstração são fictícios.'}</p>
+            <h2 className="h3" id="demo-title">{step ? step.t : 'Conheça o plano'}</h2>
+            <p>{step ? step.s : 'Um plano com tudo incluído, no mensal ou no anual. Todos os dados desta demonstração são fictícios.'}</p>
           </div>
           <div className="dm-screen">
             {step ? <Frame active={step.active}>{step.screen()}</Frame> : (
               <div className="dm-plans">
-                {PLANS.map((p) => (
-                  <Link key={p.slug} to={signupHref(p.slug)} className={'dm-plan' + (p.highlight ? ' hl' : '')} onClick={() => track('plan_selected', { plano: p.slug, origem: 'demo' })}>
-                    <b>{p.name}</b><span>{p.desc}</span><em>{reais(p.monthlyCents ?? 0)}<small>/mês</small></em>
-                  </Link>
-                ))}
+                <Link to={signupHref('mensal')} className="dm-plan" onClick={() => track('plan_selected', { periodo: 'mensal', origem: 'demo' })}>
+                  <b>Mensal</b><span>{PLAN.audience}</span><em>{reais(PLAN.monthlyCents)}<small>/mês</small></em>
+                </Link>
+                <Link to={signupHref('anual')} className="dm-plan hl" onClick={() => track('plan_selected', { periodo: 'anual', origem: 'demo' })}>
+                  <b>Anual</b><span>Equivale a {reais(ANNUAL_PER_MONTH)}/mês. Economia de {reais(ANNUAL_SAVING)}.</span><em>{reais(PLAN.annualCents)}<small>/ano</small></em>
+                </Link>
               </div>
             )}
           </div>
@@ -183,7 +192,7 @@ export function Header({ home = false, solidAlways = false }: { home?: boolean; 
             <button aria-expanded={menu === 'sol'} aria-controls="mm-sol" onClick={() => setMenu(menu === 'sol' ? null : 'sol')}>Soluções</button>
             {menu === 'sol' && (
               <div className="lp-drop-menu" id="mm-sol">
-                {PLANS.map((p) => <a key={p.slug} href={h(p.slug)} onClick={go}><b>{p.name}</b><span>{p.desc}</span></a>)}
+                {SOLUTIONS.map((x) => <a key={x.id} href={h(x.id)} onClick={go}><b>{x.name}</b><span>{x.desc}</span></a>)}
               </div>
             )}
           </div>
@@ -205,7 +214,7 @@ export function Header({ home = false, solidAlways = false }: { home?: boolean; 
               {SEGMENTS.map((s) => <Link key={s.slug} className="sub" to={'/' + s.slug} onClick={go}>{s.menu}</Link>)}
             </details>
             <details><summary>Soluções</summary>
-              {PLANS.map((p) => <a key={p.slug} className="sub" href={h(p.slug)} onClick={go}>{p.name}</a>)}
+              {SOLUTIONS.map((x) => <a key={x.id} className="sub" href={h(x.id)} onClick={go}>{x.name}</a>)}
             </details>
             <a href={local('planos')} onClick={go}>Planos</a>
             <a href={local('duvidas')} onClick={go}>Dúvidas</a>
@@ -229,97 +238,69 @@ export function Journey({ steps, light }: { steps: string[]; light?: boolean }) 
   )
 }
 
-/* ───────── Planos, comparação e simulador ───────── */
-const AVAIL: Record<Avail, string> = { yes: 'Incluído', no: 'Não incluído', soon: 'Em breve' }
-export function Pricing({ recommended, headline = 'Pague pelo que você precisa.' }: { recommended?: Slug; headline?: string }) {
+/* ───────── Plano único, simulador e tudo o que está incluído ───────── */
+export function Pricing() {
   const ref = useRef<HTMLElement>(null)
+  const [period, setPeriod] = useState<Period>('mensal')
+  const [extras, setExtras] = useState(0)
   useEffect(() => {
     const el = ref.current; if (!el) return
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { track('pricing_view'); io.disconnect() } }, { threshold: 0.25 })
     io.observe(el); return () => io.disconnect()
   }, [])
+  const change = (n: number) => { const v = clampExtras(n); if (v > extras) track('extra_user_added', { total: v }); setExtras(v) }
+  const per = period === 'anual' ? '/ano' : '/mês'
+  const seatLine = period === 'anual' ? SEAT.priceCents * 12 : SEAT.priceCents
   return (
     <section id="planos" ref={ref} aria-labelledby="pl-t">
       <div className="wrap">
-        <p className="eyebrow rv">Planos</p>
-        <h2 className="h2 rv" id="pl-t">{headline}</h2>
-        <p className="lead rv d1">Seu negócio pode crescer. Seu plano acompanha.</p>
-        <div className="plans">
-          {PLANS.map((p) => (
-            <div key={p.slug} className={'plan rv' + (p.highlight ? ' hl' : '') + (recommended === p.slug ? ' rec' : '')}>
-              <div className="tag">{p.highlight ? 'Melhor custo-benefício' : recommended === p.slug ? 'Recomendado para você' : '\u00a0'}</div>
-              <h3>{p.name}</h3>
-              <p className="aud">{p.audience}</p>
-              <div className="price">{reais(p.monthlyCents ?? 0)}<small className="per"> /mês</small></div>
-              {p.highlight
-                ? <p className="aud strong">Por apenas {reais(ALL_DIFF)} a mais, tenha acesso aos dois módulos. Economize {reais(ALL_SAVING)} por mês em relação à contratação separada.</p>
-                : <p className="aud" style={{ margin: 0 }}>{p.desc}</p>}
-              <ul>{p.includes.map((i) => <li key={i}>{i}</li>)}</ul>
-              <Link to={signupHref(p.slug)} className={'btn ' + (p.highlight ? 'btn-primary' : 'btn-ink')} onClick={() => track('plan_selected', { plano: p.slug, origem: 'planos' })}>Começar com o {p.short} <Arrow /></Link>
-              {recommended === p.slug && p.highlight && <span className="rec-note">Também é o recomendado para você.</span>}
-            </div>
+        <p className="eyebrow rv">Plano</p>
+        <h2 className="h2 rv" id="pl-t">Um plano.<br />Tudo incluído.</h2>
+        <p className="lead rv d1">Sem módulos e sem escolher o que fica de fora. Comercial, produção, conteúdo, equipe e financeiro no mesmo lugar.</p>
+        <div className="seg-lp period rv" role="radiogroup" aria-label="Período de cobrança">
+          {(['mensal', 'anual'] as Period[]).map((x) => (
+            <button key={x} role="radio" aria-checked={period === x} aria-pressed={period === x} onClick={() => { setPeriod(x); track('plan_selected', { periodo: x, origem: 'planos' }) }}>
+              {x === 'mensal' ? 'Mensal' : <>Anual <span className="off">−{ANNUAL_OFF_PCT}%</span></>}
+            </button>
           ))}
         </div>
-        <p className="demo-note" style={{ fontSize: 14 }}>O acesso do dono está incluído. {SEAT.label}: {reais(SEAT.priceCents)}/mês por pessoa, até {SEAT.max}.</p>
-        <Simulator initial={recommended} />
+        <div className="one-plan rv">
+          <div className="plan hl">
+            <div className="tag">{period === 'anual' ? `Economize ${reais(ANNUAL_SAVING)} por ano` : 'Tudo incluído'}</div>
+            <h3>{PLAN.name}</h3>
+            <p className="aud">{PLAN.audience}</p>
+            <div className="price">{reais(period === 'anual' ? PLAN.annualCents : PLAN.monthlyCents)}<small className="per"> {per}</small></div>
+            <p className="aud strong">{period === 'anual' ? `Equivale a ${reais(ANNUAL_PER_MONTH)} por mês, pago uma vez por ano.` : `Ou ${reais(PLAN.annualCents)} por ano no plano anual.`}</p>
+            <ul>{PLAN.includes.map((i) => <li key={i}>{i}</li>)}</ul>
+          </div>
+          <div className="sim-sum" aria-live="polite" aria-labelledby="sim-t">
+            <h3 className="h3" id="sim-t" style={{ color: '#fff', marginBottom: 8 }}>Monte seu fokolab.</h3>
+            <div><span>Plano {period}</span><b>{reais(period === 'anual' ? PLAN.annualCents : PLAN.monthlyCents)}{per}</b></div>
+            <div className="stepper dark" role="group" aria-label="Acessos adicionais de equipe">
+              <span><b>Acessos de equipe</b><small>{reais(SEAT.priceCents)}/mês cada · até {SEAT.max}</small></span>
+              <button aria-label="Remover um acesso" onClick={() => change(extras - 1)} disabled={extras === 0}>−</button>
+              <output aria-live="polite">{extras}</output>
+              <button aria-label="Adicionar um acesso" onClick={() => change(extras + 1)} disabled={extras >= SEAT.max}>+</button>
+            </div>
+            {extras > 0 && <div><span>{extras} {extras === 1 ? 'acesso adicional' : 'acessos adicionais'}</span><b>{reais(extras * seatLine)}{per}</b></div>}
+            <div className="tot"><span>Total</span><b>{reais(periodTotal(period, extras))}{per}</b></div>
+            <Link to={signupHref(period, extras)} className="btn btn-primary" onClick={() => track('plan_selected', { periodo: period, extras, origem: 'simulador_cta' })}>Continuar com este plano <Arrow /></Link>
+            <small>O acesso do dono está incluído. O valor final é confirmado no momento da contratação.</small>
+          </div>
+        </div>
         <details className="compare">
-          <summary>Comparar planos em detalhe</summary>
-          <div className="cmp-legend"><span className="y">● Incluído</span><span className="n">— Não incluído</span><span><Soon /> Em desenvolvimento</span></div>
-          <div className="cmp-wrap">
-            <table className="cmp">
-              <thead><tr><th scope="col">Recurso</th>{PLANS.map((p) => <th scope="col" key={p.slug}>{p.short}</th>)}</tr></thead>
-              {FEATURE_GROUPS.map((g) => (
-                <tbody key={g}>
-                  <tr className="grp"><th scope="rowgroup" colSpan={4}>{g}</th></tr>
-                  {FEATURES.filter((f) => f.group === g).map((f) => (
-                    <tr key={f.name}><td>{f.name}</td>
-                      {PLANS.map((p) => { const a = f.plans[p.slug]; return (
-                        <td key={p.slug} className={a === 'yes' ? 'y' : a === 'no' ? 'n' : 's'}>
-                          {a === 'yes' ? <span aria-hidden="true">●</span> : a === 'no' ? <span aria-hidden="true">—</span> : <Soon />}
-                          <span className="sr-only">{AVAIL[a]}</span>
-                        </td>) })}
-                    </tr>
-                  ))}
-                </tbody>
-              ))}
-            </table>
+          <summary>Ver tudo o que está incluído</summary>
+          <div className="incl">
+            {FEATURE_GROUPS.map((g) => (
+              <div key={g}>
+                <h4>{g}</h4>
+                <ul>{FEATURES.filter((f) => f.group === g).map((f) => <li key={f.name} className={f.status === 'soon' ? 'soon-item' : ''}>{f.name}{f.status === 'soon' && <> <Soon /></>}</li>)}</ul>
+              </div>
+            ))}
           </div>
         </details>
       </div>
     </section>
-  )
-}
-
-export function Simulator({ initial }: { initial?: Slug }) {
-  const [plan, setPlan] = useState<Slug>(initial ?? 'all')
-  const [extras, setExtras] = useState(0)
-  useEffect(() => { if (initial) setPlan(initial) }, [initial])
-  const p = PLANS.find((x) => x.slug === plan)!
-  const change = (n: number) => { const v = clampExtras(n); if (v > extras) track('extra_user_added', { total: v }); setExtras(v) }
-  return (
-    <div className="sim rv" aria-labelledby="sim-t">
-      <div>
-        <h3 className="h3" id="sim-t">Monte seu fokolab.</h3>
-        <p className="muted" style={{ margin: '10px 0 24px' }}>Escolha o módulo e quantas pessoas da equipe vão usar além de você.</p>
-        <div className="seg-lp" role="radiogroup" aria-label="Plano" style={{ margin: 0 }}>
-          {PLANS.map((x) => <button key={x.slug} role="radio" aria-checked={plan === x.slug} aria-pressed={plan === x.slug} onClick={() => { setPlan(x.slug); track('plan_selected', { plano: x.slug, origem: 'simulador' }) }}>{x.short}</button>)}
-        </div>
-        <div className="stepper" role="group" aria-label="Acessos adicionais de equipe">
-          <span><b>Acessos adicionais</b><small>{reais(SEAT.priceCents)}/mês cada · até {SEAT.max}</small></span>
-          <button aria-label="Remover um acesso" onClick={() => change(extras - 1)} disabled={extras === 0}>−</button>
-          <output aria-live="polite">{extras}</output>
-          <button aria-label="Adicionar um acesso" onClick={() => change(extras + 1)} disabled={extras >= SEAT.max}>+</button>
-        </div>
-        {extras >= SEAT.max && <p className="small-note">Este é o limite atual de acessos adicionais por conta.</p>}
-      </div>
-      <div className="sim-sum" aria-live="polite">
-        <div><span>{p.name}</span><b>{reais(p.monthlyCents ?? 0)}/mês</b></div>
-        <div><span>{extras} {extras === 1 ? 'acesso adicional' : 'acessos adicionais'}</span><b>{reais(extras * SEAT.priceCents)}/mês</b></div>
-        <div className="tot"><span>Total</span><b>{reais(monthlyTotal(plan, extras))}/mês</b></div>
-        <Link to={signupHref(plan, extras)} className="btn btn-primary" onClick={() => track('plan_selected', { plano: plan, extras, origem: 'simulador_cta' })}>Continuar com este plano <Arrow /></Link>
-        <small>O valor final é confirmado no momento da contratação.</small>
-      </div>
-    </div>
   )
 }
 
@@ -394,7 +375,7 @@ export function Footer({ home = false }: { home?: boolean }) {
         <div className="cols">
           <div><h4>Produto</h4><ul><li><a href={h('visao')}>Visão 360º</a></li><li><a href={h('demonstracao')}>Demonstração</a></li><li><a href={h('planos')}>Planos</a></li><li><a href={h('seguranca')}>Segurança</a></li></ul></div>
           <div><h4>Para quem</h4><ul>{SEGMENTS.map((s) => <li key={s.slug}><Link to={'/' + s.slug}>{s.menu}</Link></li>)}</ul></div>
-          <div><h4>Soluções</h4><ul>{PLANS.map((p) => <li key={p.slug}><a href={h(p.slug)}>{p.name}</a></li>)}</ul></div>
+          <div><h4>Soluções</h4><ul>{SOLUTIONS.map((x) => <li key={x.id}><a href={h(x.id)}>{x.name}</a></li>)}</ul></div>
           <div><h4>Empresa</h4><ul><li><Link to={LINKS.contact}>Contato</Link></li><li><Link to={LINKS.terms}>Termos de uso</Link></li><li><Link to={LINKS.privacy}>Privacidade</Link></li></ul></div>
           <div><h4>Acesso</h4><ul><li><Link to={LINKS.login}>Entrar</Link></li><li><Link to={signupHref()}>Criar conta</Link></li></ul></div>
         </div>

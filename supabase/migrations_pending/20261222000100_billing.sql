@@ -30,6 +30,7 @@ create table public.subscriptions (
   extras int not null default 0 check (extras >= 0),
   value_cents bigint not null check (value_cents >= 0), -- calculado SEMPRE no servidor
   billing_type text not null check (billing_type in ('CREDIT_CARD', 'PIX', 'BOLETO', 'UNDEFINED')),
+  cycle text not null default 'MONTHLY' check (cycle in ('MONTHLY', 'YEARLY')),
   status text not null default 'pending' check (status in ('pending', 'active', 'overdue', 'canceled', 'inactive')),
   next_due_date date,
   canceled_at timestamptz,
